@@ -29,7 +29,8 @@ SKIP_DIRS = {
     ".mypy_cache", ".ruff_cache", ".tox", ".ipynb_checkpoints", "__MACOSX",
     "site-packages",
 }
-SKIP_FILE_NAMES = {".DS_Store", "Thumbs.db", "desktop.ini"}
+UPLOAD_INFO_FILE = ".hub-upload.json"   # written by hubkit/uploads.py into projects handed in as a zip
+SKIP_FILE_NAMES = {".DS_Store", "Thumbs.db", "desktop.ini", UPLOAD_INFO_FILE}
 SKIP_FILE_EXTS = {
     ".pyc", ".pyo", ".pyd", ".exe", ".dll", ".so", ".dylib", ".class", ".o",
     ".obj", ".lib", ".msi",

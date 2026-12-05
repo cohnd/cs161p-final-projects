@@ -72,6 +72,8 @@ code, .mono { font-family: var(--mono); font-size: 0.9em; }
 .link-pill:hover { background: #e0e9ff; text-decoration: none; }
 .link-pill.video { background: #fdf2fa; color: #c11574; }
 .link-pill.video:hover { background: #fce7f6; }
+.link-pill.zip { background: #f2f4f7; color: #475467; cursor: default; }
+.link-pill.zip:hover { background: #f2f4f7; }
 .link-none { color: var(--faint); }
 .links { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 

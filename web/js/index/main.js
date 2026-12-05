@@ -5,7 +5,7 @@ import { SITE } from '../config.js';
 import { $, esc, plural } from '../lib/dom.js';
 import { isEmbedded, setupEmbedding } from '../lib/embed.js';
 import { HubData, runUrl } from '../lib/hub-data.js';
-import { ICONS, collectLinks, linkPill } from '../lib/links.js';
+import { ICONS, collectLinks, linkPill, zipBadge } from '../lib/links.js';
 
 const COLUMNS = 6;
 let hub = null;
@@ -40,7 +40,7 @@ function row({ student, project }) {
   return `<tr>
     <td class="student" data-label="Student">${name}</td>
     <td data-label="Project">${projectCell(project, student)}</td>
-    <td class="col-link" data-label="Repo">${linkPill(links.repoUrl)}</td>
+    <td class="col-link" data-label="Repo">${project?.source === 'zip' ? zipBadge(project) : linkPill(links.repoUrl)}</td>
     <td class="col-run" data-label="Run">${runCell(project)}</td>
     <td class="col-link" data-label="Demo">${linkPill(links.demoVideo)}</td>
     <td class="col-link" data-label="Walkthrough">${linkPill(links.walkthroughVideo)}</td>

@@ -9,10 +9,11 @@ import sys
 import tempfile
 import textwrap
 import unittest
+import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from hubkit import roster  # noqa: E402
+from hubkit import roster, uploads  # noqa: E402
 from hubkit.repos import parse_repo_url  # noqa: E402
 from hubkit.shared import scan  # noqa: E402
 
@@ -87,6 +88,54 @@ class ScanTests(unittest.TestCase):
     def test_notebook_magics(self):
         cells = scan.notebook_cells('{"cells": [{"cell_type": "code", "source": ["%matplotlib inline\\n", "x = 1"]}]}')
         self.assertEqual(cells, ["pass  # %matplotlib inline\nx = 1"])
+
+
+class UploadTests(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.projects = os.path.join(self.dir, "projects")
+
+    def tearDown(self):
+        shutil.rmtree(self.dir)
+
+    def make_zip(self, entries):
+        path = os.path.join(self.dir, "My Project.zip")
+        with zipfile.ZipFile(path, "w") as zf:
+            for name, text in entries.items():
+                zf.writestr(name, text)
+        return path
+
+    def test_import_strips_wrapper_and_clutter(self):
+        path = self.make_zip({
+            "My Project/main.py": "print('hi')\n",
+            "My Project/data/words.txt": "a\n",
+            "My Project/__pycache__/main.cpython-312.pyc": "x",
+            "__MACOSX/My Project/._main.py": "x",
+            "My Project/.DS_Store": "x",
+        })
+        result = uploads.import_zip(path, "Kimo Kainoa", projects_dir=self.projects)
+        self.assertEqual(result.folder, "zip-kimo-kainoa")
+        self.assertEqual((result.files, result.py_files, result.dropped), (2, 1, 3))
+        root = os.path.join(self.projects, "zip-kimo-kainoa")
+        self.assertTrue(os.path.isfile(os.path.join(root, "main.py")))
+        self.assertTrue(os.path.isfile(os.path.join(root, "data", "words.txt")))
+        self.assertEqual(uploads.read_info(root)["zipFile"], "My Project.zip")
+        info = scan.scan_project(root)
+        self.assertEqual(info["entry"], "main.py")
+        self.assertNotIn(uploads.INFO_FILE, [f["path"] for f in info["files"]])
+
+    def test_reimport_replaces(self):
+        uploads.import_zip(self.make_zip({"old.py": ""}), "Ada", projects_dir=self.projects)
+        result = uploads.import_zip(self.make_zip({"new.py": ""}), "Ada", projects_dir=self.projects)
+        self.assertTrue(result.replaced)
+        self.assertEqual(sorted(os.listdir(os.path.join(self.projects, "zip-ada"))), [uploads.INFO_FILE, "new.py"])
+        self.assertEqual(os.listdir(self.projects), ["zip-ada"])          # no staging folders left behind
+
+    def test_rejects_unsafe_paths(self):
+        path = self.make_zip({"../evil.py": ""})
+        with self.assertRaises(uploads.UploadError):
+            uploads.import_zip(path, "Ada", projects_dir=self.projects)
+        self.assertFalse(os.path.exists(os.path.join(self.dir, "evil.py")))
 
 
 if __name__ == "__main__":

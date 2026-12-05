@@ -10,6 +10,7 @@ export const ICONS = {
   code: svg('<path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/>'),
   play: svg('<path d="M7 4.5v15l12.5-7.5z"/>', true),
   steps: svg('<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'),
+  zip: svg('<path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/>'),
 };
 
 /** The link kinds, in display order. Add new kinds (e.g. slides) here. */
@@ -22,7 +23,8 @@ export const LINK_KINDS = [
 /** [{key, label, short, icon, cls, url}] for every link kind; url is null when missing. */
 export function collectLinks(student, project) {
   const source = {
-    repoUrl: student?.repoUrl || project?.repoUrl,
+    // A project handed in as a zip is what runs, so don't point at a repository that isn't it.
+    repoUrl: project?.source === 'zip' ? null : (student?.repoUrl || project?.repoUrl),
     demoVideo: student?.demoVideo,
     walkthroughVideo: student?.walkthroughVideo,
   };
@@ -35,7 +37,16 @@ export function linkPill(link) {
   return `<a class="link-pill ${link.cls}" href="${esc(link.url)}" target="_blank" rel="noopener" title="${esc(link.label)}">${link.icon}${esc(link.short)}</a>`;
 }
 
+/** Badge shown in place of the repository link for a project handed in as a zip. */
+export function zipBadge(project) {
+  const when = project.upload?.imported
+    ? ` on ${new Date(project.upload.imported).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}` : '';
+  return `<span class="link-pill zip" title="Handed in as ${esc(project.upload?.zipFile || 'a zip file')}${when}">${ICONS.zip}Zip</span>`;
+}
+
 /** All available links as pills (missing ones are left out). */
 export function linkPills(student, project) {
-  return collectLinks(student, project).filter((l) => l.url).map(linkPill).join('');
+  const pills = collectLinks(student, project).filter((l) => l.url).map(linkPill);
+  if (project?.source === 'zip') pills.unshift(zipBadge(project));
+  return pills.join('');
 }

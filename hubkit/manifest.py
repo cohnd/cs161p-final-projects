@@ -8,10 +8,14 @@ Shape (bump MANIFEST_VERSION when it changes incompatibly):
       "generated": "2026-12-04T20:15:00-08:00",
       "students": [                      # from students.csv, in roster order
         {"name", "repoUrl", "demoVideo", "walkthroughVideo",
-         "projectId"}                    # folder in projects/, or null if not cloned yet
+         "projectId"}                    # folder in projects/: their cloned repository,
+                                         # else their uploaded zip, else null
       ],
       "projects": [                      # every folder in projects/
-        {"id", "title", "example", "repoUrl", "owner", "updated",
+        {"id", "title", "example",
+         "source",                       # "git" (cloned), "zip" (uploaded) or "local"
+         "upload",                       # {"zipFile", "imported"} for zip uploads, else null
+         "repoUrl", "owner", "updated",
          "entry", "entryDetected", "entries", "cwd", "packages",
          "pyFiles", "imports", "requirements", "requirementsFile",
          "warnings", "usesInput", "readme", "summary", "totalBytes",
@@ -26,7 +30,7 @@ import json
 import os
 import re
 
-from . import paths
+from . import paths, uploads
 from .repos import last_commit_date, origin_url, parse_repo_url
 from .roster import load_roster
 from .settings import load_project_settings
@@ -47,11 +51,20 @@ def describe_project(folder: str, settings: dict) -> dict:
     info = scan.scan_project(pdir)
     repo_url = origin_url(pdir)
     ref = parse_repo_url(repo_url) if repo_url else None
+    upload = uploads.read_info(pdir)
+    if upload:
+        source = "zip"
+        default_title = upload.get("title") or humanize(os.path.splitext(upload.get("zipFile") or folder)[0])
+    else:
+        source = "git" if repo_url else "local"
+        default_title = humanize(ref.name if ref else folder)
     entry = settings.get("entry") if settings.get("entry") in info["entries"] else info["entry"]
     return {
         "id": folder,
-        "title": settings.get("title") or humanize(ref.name if ref else folder),
+        "title": settings.get("title") or default_title,
         "example": folder.startswith("_"),
+        "source": source,
+        "upload": {"zipFile": upload.get("zipFile"), "imported": upload.get("imported")} if upload else None,
         "repoUrl": repo_url,
         "owner": ref.owner if ref else None,
         "updated": last_commit_date(pdir),
@@ -91,14 +104,17 @@ def build_manifest() -> dict:
         if ref:
             by_repo[ref.key] = p["id"]
 
+    project_ids = {p["id"] for p in projects}
     students = []
     for s in load_roster():
         ref = s.repo
         project_id = None
         if ref:
             project_id = by_repo.get(ref.key)
-            if project_id is None and ref.folder_name in {p["id"] for p in projects}:
+            if project_id is None and ref.folder_name in project_ids:
                 project_id = ref.folder_name          # cloned without git metadata
+        if project_id is None and uploads.folder_for(s.name) in project_ids:
+            project_id = uploads.folder_for(s.name)   # handed in as a zip
         students.append({
             "name": s.name,
             "repoUrl": ref.web_url if ref else (s.github_url or None),

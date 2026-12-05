@@ -4,6 +4,7 @@ Command line for the hub:  python hub.py <command>
     serve   start the local web server and open the hub (default command)
     sync    clone every repository listed in students.csv (--update also pulls)
     add     add a student/repository to students.csv and clone it
+    import-zip  add a project a student handed in as a .zip (no GitHub repository)
     build   rebuild projects.json and print a summary of every project
 
 Each command is a small function below; add new ones the same way.
@@ -11,10 +12,11 @@ Each command is a small function below; add new ones the same way.
 from __future__ import annotations
 
 import argparse
+import difflib
 import os
 import sys
 
-from . import paths, repos
+from . import paths, repos, uploads
 from .manifest import write_manifest
 from .roster import Student, find_by_repo, load_roster, save_roster
 
@@ -44,6 +46,8 @@ def print_summary(manifest: dict) -> None:
         p = projects.get(s["projectId"])
         if p:
             state = ("runs %s" % p["entry"]) if p["entry"] else "no Python files"
+            if p["source"] == "zip":
+                state += " (zip)"
         else:
             state = "NOT CLONED" if s["repoUrl"] else "no repository yet"
         missing = [label for label, key in (("demo", "demoVideo"), ("walkthrough", "walkthroughVideo")) if not s[key]]
@@ -77,7 +81,8 @@ def cmd_sync(args) -> int:
     for student in load_roster():
         ref = student.repo
         if not student.github_url:
-            print("- %-40s no repository submitted yet" % student.name, flush=True)
+            has_zip = os.path.isdir(os.path.join(paths.PROJECTS_DIR, uploads.folder_for(student.name)))
+            print("- %-40s %s" % (student.name, "uses uploaded zip" if has_zip else "no repository submitted yet"), flush=True)
         elif not ref:
             print("! %s: not a repository URL (%r)" % (student.name, student.github_url), flush=True)
             failed.append(student.name)
@@ -114,6 +119,45 @@ def cmd_add(args) -> int:
     return 0 if ok else 1
 
 
+def cmd_import_zip(args) -> int:
+    students = load_roster()
+    student = next((s for s in students if s.name.lower() == args.name.strip().lower()), None)
+    if student is None and not args.add:
+        names = [s.name for s in students]
+        close = difflib.get_close_matches(args.name, names, n=3, cutoff=0.5)
+        print("No student named %r in students.csv." % args.name)
+        if close:
+            print("Did you mean: " + ", ".join(close) + "?")
+        print("Use the name exactly as it appears there, or add --add to add a new student.")
+        return 2
+    if student is None:
+        student = Student(name=args.name.strip())
+        students.append(student)
+        save_roster(students)
+        print("Roster: added %s" % student.name)
+
+    try:
+        result = uploads.import_zip(args.zip, student.name, title=args.title or "")
+    except (uploads.UploadError, OSError) as err:
+        print("Couldn't import %s: %s" % (args.zip, err))
+        return 1
+
+    print("%s %s -> projects/%s (%d files, %d Python%s)" % (
+        "Replaced" if result.replaced else "Imported", os.path.basename(args.zip), result.folder,
+        result.files, result.py_files, ", left out %d cache/system files" % result.dropped if result.dropped else ""))
+    if not result.py_files:
+        print("! No Python files in the zip; the student may have zipped the wrong folder.")
+    if student.repo and os.path.isdir(os.path.join(paths.PROJECTS_DIR, student.repo.folder_name)):
+        print("! %s also has a cloned repository; the board shows that instead of the zip." % student.name)
+
+    print_summary(write_manifest())
+    print("\nTo publish it:")
+    print("  git add projects/%s" % result.folder)
+    print("  git commit -m \"Add %s's project (zip)\"" % student.name)
+    print("  git push")
+    return 0
+
+
 def cmd_build(_args) -> int:
     print_summary(write_manifest())
     return 0
@@ -141,6 +185,13 @@ def make_parser() -> argparse.ArgumentParser:
     p.add_argument("--demo", help="YouTube link to the demo video")
     p.add_argument("--walkthrough", help="YouTube link to the walkthrough video")
     p.set_defaults(func=cmd_add)
+
+    p = sub.add_parser("import-zip", help="add a project a student handed in as a .zip")
+    p.add_argument("zip", help="path to the .zip file")
+    p.add_argument("--name", required=True, help="student's name as written in students.csv")
+    p.add_argument("--title", help="project title shown on the board (default: from the zip's name)")
+    p.add_argument("--add", action="store_true", help="add the student to students.csv if they aren't there")
+    p.set_defaults(func=cmd_import_zip)
 
     p = sub.add_parser("build", help="rebuild projects.json and print a summary")
     p.set_defaults(func=cmd_build)

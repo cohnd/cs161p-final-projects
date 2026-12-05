@@ -19,7 +19,8 @@ export class SidePanel {
   // ---- Setup tab ----
 
   setProject(project, student) {
-    const links = collectLinks(student, project).map((l) => [
+    // For a zip upload the "Handed in" row below replaces the repository link.
+    const links = collectLinks(student, project).filter((l) => !(l.key === 'repoUrl' && project.source === 'zip')).map((l) => [
       l.label,
       l.url ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.url.replace(/^https?:\/\/(www\.)?/, ''))}</a>`
         : '<span class="faint">not provided yet</span>',
@@ -28,6 +29,7 @@ export class SidePanel {
       student ? ['Student', esc(student.name)] : null,
       ...links,
       ['Folder', `<span class="mono">projects/${esc(project.id)}</span>`],
+      project.upload ? ['Handed in', `${esc(project.upload.zipFile || 'zip file')}${project.upload.imported ? `, ${esc(new Date(project.upload.imported).toLocaleDateString())}` : ''}`] : null,
       project.updated ? ['Last commit', esc(new Date(project.updated).toLocaleString())] : null,
       ['Detected', project.entryDetected ? `<code>${esc(project.entryDetected)}</code>` : '<span class="chip err">no Python file</span>'],
       ['Files', `${project.files.length} files, ${project.pyFiles} Python · ${formatBytes(project.totalBytes)}`],
