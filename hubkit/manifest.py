@@ -1,0 +1,124 @@
+"""
+Builds projects.json, the single data file the web pages read.
+
+Shape (bump MANIFEST_VERSION when it changes incompatibly):
+
+    {
+      "version": 1,
+      "generated": "2026-12-04T20:15:00-08:00",
+      "students": [                      # from students.csv, in roster order
+        {"name", "repoUrl", "demoVideo", "walkthroughVideo",
+         "projectId"}                    # folder in projects/, or null if not cloned yet
+      ],
+      "projects": [                      # every folder in projects/
+        {"id", "title", "example", "repoUrl", "owner", "updated",
+         "entry", "entryDetected", "entries", "cwd", "packages",
+         "pyFiles", "imports", "requirements", "requirementsFile",
+         "warnings", "usesInput", "readme", "summary", "totalBytes",
+         "files": [{"path", "size"}], "skipped": [{"path", "reason"}]}
+      ]
+    }
+"""
+from __future__ import annotations
+
+import datetime as _dt
+import json
+import os
+import re
+
+from . import paths
+from .repos import last_commit_date, origin_url, parse_repo_url
+from .roster import load_roster
+from .settings import load_project_settings
+from .shared import scan
+
+MANIFEST_VERSION = 1
+
+
+def humanize(slug: str) -> str:
+    """'network-device-inventory' -> 'Network Device Inventory'; 'RockPaperSword' is left alone."""
+    words = re.split(r"[-_\s]+", slug.strip("-_ "))
+    return " ".join(w[:1].upper() + w[1:] if w.islower() else w for w in words if w) or slug
+
+
+def describe_project(folder: str, settings: dict) -> dict:
+    """Everything the web pages need to list and run one project folder."""
+    pdir = os.path.join(paths.PROJECTS_DIR, folder)
+    info = scan.scan_project(pdir)
+    repo_url = origin_url(pdir)
+    ref = parse_repo_url(repo_url) if repo_url else None
+    entry = settings.get("entry") if settings.get("entry") in info["entries"] else info["entry"]
+    return {
+        "id": folder,
+        "title": settings.get("title") or humanize(ref.name if ref else folder),
+        "example": folder.startswith("_"),
+        "repoUrl": repo_url,
+        "owner": ref.owner if ref else None,
+        "updated": last_commit_date(pdir),
+        "entry": entry,
+        "entryDetected": info["entry"],
+        "entries": info["entries"],
+        "cwd": settings.get("cwd", "entry"),
+        "packages": list(settings.get("packages", [])),
+        "pyFiles": info["pyFiles"],
+        "imports": info["imports"],
+        "requirements": info["requirements"],
+        "requirementsFile": info["requirementsFile"],
+        "warnings": info["warnings"],
+        "usesInput": info["usesInput"],
+        "readme": info["readme"],
+        "summary": info["summary"],
+        "totalBytes": info["totalBytes"],
+        "files": info["files"],
+        "skipped": info["skipped"],
+    }
+
+
+def build_manifest() -> dict:
+    settings = load_project_settings()
+    projects = []
+    if os.path.isdir(paths.PROJECTS_DIR):
+        for folder in sorted(os.listdir(paths.PROJECTS_DIR), key=str.lower):
+            if folder.startswith(".") or not os.path.isdir(os.path.join(paths.PROJECTS_DIR, folder)):
+                continue
+            proj_settings = settings.get(folder, {})
+            if not proj_settings.get("hidden"):
+                projects.append(describe_project(folder, proj_settings))
+
+    by_repo = {}
+    for p in projects:
+        ref = parse_repo_url(p["repoUrl"]) if p["repoUrl"] else None
+        if ref:
+            by_repo[ref.key] = p["id"]
+
+    students = []
+    for s in load_roster():
+        ref = s.repo
+        project_id = None
+        if ref:
+            project_id = by_repo.get(ref.key)
+            if project_id is None and ref.folder_name in {p["id"] for p in projects}:
+                project_id = ref.folder_name          # cloned without git metadata
+        students.append({
+            "name": s.name,
+            "repoUrl": ref.web_url if ref else (s.github_url or None),
+            "demoVideo": s.demo_video or None,
+            "walkthroughVideo": s.walkthrough_video or None,
+            "projectId": project_id,
+        })
+
+    return {
+        "version": MANIFEST_VERSION,
+        "generated": _dt.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "students": students,
+        "projects": projects,
+    }
+
+
+def write_manifest(manifest: dict | None = None) -> dict:
+    manifest = manifest if manifest is not None else build_manifest()
+    tmp = paths.MANIFEST_PATH + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=1, ensure_ascii=False)
+    os.replace(tmp, paths.MANIFEST_PATH)
+    return manifest

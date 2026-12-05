@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Run · Student Projects Test Hub</title>
+  <!-- must stay first: enables cross-origin isolation (needed for input()) on static hosts -->
+  <script src="web/js/coi.js"></script>
+  <link rel="icon" href="web/img/favicon.svg" type="image/svg+xml">
+  <!-- xterm.js terminal; keep these versions in step with each other -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@6.0.0/css/xterm.css" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@6.0.0/lib/xterm.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.11.0/lib/addon-fit.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="web/css/hub.css">
+  <script type="module" src="web/js/runner/main.js"></script>
+</head>
+<body class="runner">
+  <header class="topbar">
+    <a class="back" href="./">← Class Projects</a>
+    <div class="title">
+      <h1 id="title">Loading…</h1>
+      <span id="student" class="muted"></span>
+      <span id="links" class="links"></span>
+    </div>
+    <div class="controls">
+      <label>File <select id="entry" title="Which file to run"></select></label>
+      <button id="run" class="btn primary" title="Run (Ctrl+Enter)">▶ Run</button>
+      <button id="stop" class="btn" disabled title="Stop (Ctrl+C in the terminal)">■ Stop</button>
+      <span id="state" class="pill busy">Loading</span>
+      <button id="toggle-side" class="btn small" title="Show/hide the side panel">Panel</button>
+    </div>
+  </header>
+
+  <main class="split" id="split">
+    <section class="term-wrap">
+      <div id="terminal"></div>
+      <div id="overlay" class="overlay" hidden><div class="box" id="overlay-box"></div></div>
+    </section>
+
+    <aside class="side">
+      <nav class="tabs">
+        <button data-tab="setup" class="active">Setup</button>
+        <button data-tab="input">Input</button>
+        <button data-tab="code">Code</button>
+        <button data-tab="files">Output files<span class="count" id="files-count" hidden></span></button>
+        <button data-tab="plots">Plots<span class="count" id="plots-count" hidden></span></button>
+      </nav>
+
+      <div class="panel" id="tab-setup">
+        <h3>Project</h3>
+        <dl class="kv" id="proj-info"></dl>
+        <h3>Packages</h3>
+        <div id="pkg-info" class="muted">Waiting for Python…</div>
+        <div id="warn-info"></div>
+        <h3>Options</h3>
+        <label class="check">Working folder
+          <select id="cwd">
+            <option value="entry">folder of the file being run</option>
+            <option value="root">project root</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="autorun" checked> Run automatically when the page opens</label>
+        <h3>Setup log</h3>
+        <div class="log" id="setup-log"></div>
+      </div>
+
+      <div class="panel" id="tab-input" hidden>
+        <h3>Automatic input</h3>
+        <p class="help">Each line below is typed into the program, in order, whenever it asks for input. After the lines run out you type as usual. Saved per project.</p>
+        <textarea id="auto-input" spellcheck="false" placeholder="e.g.&#10;Alice&#10;42&#10;yes"></textarea>
+        <label class="check"><input type="checkbox" id="auto-input-on"> Use these lines on every run</label>
+        <p class="help">Tips: paste several lines into the terminal to answer several prompts at once. ↑/↓ recall earlier answers. Ctrl+D sends end-of-input.</p>
+      </div>
+
+      <div class="panel" id="tab-code" hidden>
+        <ul class="filelist" id="code-files"></ul>
+        <div id="code-view"></div>
+      </div>
+
+      <div class="panel" id="tab-files" hidden>
+        <p class="help">Files the program creates or changes appear here after it finishes. Each run starts from the original project files.</p>
+        <ul class="filelist" id="out-files"></ul>
+        <div id="out-view"></div>
+      </div>
+
+      <div class="panel" id="tab-plots" hidden>
+        <p class="help">Charts from matplotlib's <code>plt.show()</code> and images from PIL's <code>Image.show()</code> appear here.</p>
+        <div id="plots"></div>
+      </div>
+    </aside>
+  </main>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Class Projects</title>
+  <link rel="icon" href="web/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="web/css/hub.css">
+  <script type="module" src="web/js/index/main.js"></script>
+</head>
+<body>
+  <main class="board">
+    <header class="board-head">
+      <div>
+        <h1 id="site-title">Class Projects</h1>
+        <p id="site-subtitle"></p>
+      </div>
+      <div class="search">
+        <input id="q" type="search" placeholder="Search students or projects" autocomplete="off" aria-label="Search">
+      </div>
+    </header>
+
+    <div id="banner" class="banner" hidden></div>
+
+    <div class="card">
+      <table class="roster">
+        <thead>
+          <tr><th>Student</th><th>Project</th><th>Repo</th><th>Run</th><th>Demo</th><th>Walkthrough</th></tr>
+        </thead>
+        <tbody id="students"><tr class="empty-row"><td colspan="6">Loading…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="board-foot"><span id="stats"></span><span id="updated"></span></div>
+
+    <section id="others-wrap" hidden>
+      <div class="section-title">Other projects</div>
+      <div class="card">
+        <table class="roster">
+          <thead>
+            <tr><th>Folder</th><th>Project</th><th>Repo</th><th>Run</th><th>Demo</th><th>Walkthrough</th></tr>
+          </thead>
+          <tbody id="others"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

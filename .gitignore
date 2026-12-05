@@ -1,0 +1,17 @@
+# Student repositories are their own git clones; recreate them with `python hub.py sync`.
+# Only the bundled examples (folders starting with _) are part of this repository.
+/projects/*
+!/projects/_example-*/
+/projects/_selftest/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
