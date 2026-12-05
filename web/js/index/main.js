@@ -111,6 +111,11 @@ async function main() {
   if (hub.generated) {
     $('#updated').textContent = `Updated ${hub.generated.toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}`;
   }
+  // Instructor only: open <site>/?admin to get a link to the page where the site rebuild is started.
+  if (new URLSearchParams(location.search).has('admin')) {
+    $('#refresh').href = SITE.refreshUrl;
+    $('#refresh').hidden = false;
+  }
   $('#legend').innerHTML = statusLegend();
   render();
   $('#q').addEventListener('input', render);

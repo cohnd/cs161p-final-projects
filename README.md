@@ -131,6 +131,13 @@ builds `projects.json` and publishes the site. It runs on every push to
 `main`, every 3 hours to pick up new student commits, and on demand from the
 **Actions** tab (*Deploy to GitHub Pages* > *Run workflow*).
 
+To refresh right away, open the site with `?admin` on the end
+(`https://<user>.github.io/<repository>/?admin`). A **Refresh now** link appears
+next to the Updated time; it opens the workflow page on GitHub, where **Run
+workflow** starts a rebuild. Students don't see it, and only repository owners
+can run the workflow. (A button that triggered the build directly would need a
+GitHub access token in the page's code, where anyone could copy it.)
+
 One-time setup: in the GitHub repository go to **Settings > Pages** and set
 **Source** to **GitHub Actions**. The site appears at
 `https://<user>.github.io/<repository>/`.

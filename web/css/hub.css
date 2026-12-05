@@ -119,6 +119,7 @@ code, .mono { font-family: var(--mono); font-size: 0.9em; }
 .roster pre { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; }
 
 .board-foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 12px; color: var(--muted); font-size: 12.5px; }
+.refresh { margin-left: 14px; font-weight: 600; }
 .banner { padding: 11px 14px; border-radius: 8px; margin: 0 0 16px; border: 1px solid #fedf89; background: var(--warn-soft); color: #7a2e0e; }
 .section-title { margin: 32px 0 10px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
 
