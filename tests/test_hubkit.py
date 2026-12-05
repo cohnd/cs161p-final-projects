@@ -13,7 +13,7 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from hubkit import roster, uploads  # noqa: E402
+from hubkit import roster, uploads, videos  # noqa: E402
 from hubkit.repos import parse_repo_url  # noqa: E402
 from hubkit.shared import scan  # noqa: E402
 
@@ -139,6 +139,73 @@ class UploadTests(unittest.TestCase):
         with self.assertRaises(uploads.UploadError):
             uploads.import_zip(path, "Ada", projects_dir=self.projects)
         self.assertFalse(os.path.exists(os.path.join(self.dir, "evil.py")))
+
+
+
+class VideoTests(unittest.TestCase):
+    ID = "dQw4w9WgXcQ"
+    URL = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+
+    def test_canonical_forms(self):
+        for form in (
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            "http://youtube.com/watch?v=dQw4w9WgXcQ&t=42s",
+            "https://www.youtube.com/watch?feature=shared&v=dQw4w9WgXcQ",
+            "https://m.youtube.com/watch?v=dQw4w9WgXcQ&list=PL123",
+            "https://youtu.be/dQw4w9WgXcQ",
+            "https://youtu.be/dQw4w9WgXcQ?si=AbCdEf123",
+            "youtu.be/dQw4w9WgXcQ",
+            "https://www.youtube.com/shorts/dQw4w9WgXcQ",
+            "https://www.youtube.com/live/dQw4w9WgXcQ?feature=share",
+            "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+            "https://music.youtube.com/watch?v=dQw4w9WgXcQ",
+        ):
+            self.assertEqual(videos.canonical(form), self.URL, form)
+        for other in ("https://vimeo.com/123456789", "https://www.youtube.com/@channel",
+                      "https://youtu.be/short", "https://drive.google.com/file/d/abc/view"):
+            self.assertIsNone(videos.canonical(other), other)
+
+    def find(self, text):
+        return videos.find_videos(textwrap.dedent(text))
+
+    def test_markdown_link_text(self):
+        found = self.find("""
+            ## Videos
+            - [Code Demo](https://youtu.be/AAAAAAAAAAA)
+            - [Code Walkthrough](https://www.youtube.com/watch?v=BBBBBBBBBBB)
+        """)
+        self.assertEqual(found.videos, {"demoVideo": "https://www.youtube.com/watch?v=AAAAAAAAAAA",
+                                        "walkthroughVideo": "https://www.youtube.com/watch?v=BBBBBBBBBBB"})
+        self.assertEqual(found.notes, [])
+
+    def test_label_on_line_above_and_headings(self):
+        found = self.find("""
+            #Code Demo:
+            https://youtu.be/AAAAAAAAAAA
+            ## Walk-through
+            Here I explain my code.
+            https://youtu.be/BBBBBBBBBBB?si=x
+        """)
+        self.assertEqual(found.videos["demoVideo"][-11:], "AAAAAAAAAAA")
+        self.assertEqual(found.videos["walkthroughVideo"][-11:], "BBBBBBBBBBB")
+
+    def test_two_on_one_line(self):
+        found = self.find("Demo: https://youtu.be/AAAAAAAAAAA | Walkthrough: https://youtu.be/BBBBBBBBBBB")
+        self.assertEqual(found.videos["demoVideo"][-11:], "AAAAAAAAAAA")
+        self.assertEqual(found.videos["walkthroughVideo"][-11:], "BBBBBBBBBBB")
+
+    def test_unlabelled(self):
+        two = self.find("Videos:\nhttps://youtu.be/AAAAAAAAAAA\nhttps://youtu.be/BBBBBBBBBBB\n")
+        self.assertEqual(two.videos["demoVideo"][-11:], "AAAAAAAAAAA")
+        self.assertEqual(len(two.notes), 1)
+        one = self.find("My video: https://youtu.be/AAAAAAAAAAA\n")
+        self.assertEqual(one.videos, {})
+        self.assertEqual(len(one.notes), 1)
+
+    def test_placeholders_find_nothing(self):
+        found = self.find("## Videos\n- [Code Demo Not avalible yet](TBD)\n- Code Walkthrough (coming soon)\n")
+        self.assertEqual((found.videos, found.notes), ({}, []))
 
 
 if __name__ == "__main__":

@@ -23,7 +23,7 @@ On Windows you can double-click `start-hub.bat` instead of the second command.
 | --- | --- |
 | Add a student | Add a row to `students.csv`, then run `python hub.py sync` |
 | Add one from the command line | `python hub.py add https://github.com/OWNER/REPO --name "Student Name"` |
-| Add video links | Fill in `demo_video` / `walkthrough_video` in `students.csv`, or run `python hub.py add URL --demo LINK --walkthrough LINK` |
+| Add video links | Usually nothing: YouTube links in a student's README are picked up on every refresh (see below). To set or correct one, fill in `demo_video` / `walkthrough_video` in `students.csv`, which always wins |
 | Get students' latest commits | `python hub.py sync --update` |
 | Add a project handed in as a .zip | `python hub.py import-zip path	o\project.zip --name "Student Name"`, then commit and push (see below) |
 | Fix which file runs, or add packages | Edit `project-settings.json` (see below) |
@@ -48,6 +48,16 @@ the folder name in `projects/`:
 
 Fields: `entry`, `title`, `packages` (extra pip names), `cwd` (`"entry"` or
 `"root"`), `hidden`.
+
+### Demo and walkthrough videos
+
+On every refresh the hub reads each project's README for YouTube links (every
+form: `youtube.com/watch?v=`, `youtu.be/`, `/shorts/`, `/live/`, `/embed/`)
+and decides which is which from the words near each link, such as
+`[Code Demo](https://youtu.be/...)` or a "Walkthrough" heading above it.
+Links in `students.csv` take precedence. `python hub.py build` shows where each
+link came from and notes READMEs whose links it couldn't label. The rules are
+in `hubkit/videos.py`.
 
 ### Projects handed in as a zip
 
@@ -136,6 +146,7 @@ hubkit/                desktop side (standard library only)
   settings.py          project-settings.json
   manifest.py          builds projects.json (its docstring documents the format)
   uploads.py           projects handed in as a .zip (import-zip)
+  videos.py            demo/walkthrough YouTube links found in READMEs
   server.py            local server with the headers the runner needs
 
 web/

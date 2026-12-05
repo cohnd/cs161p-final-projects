@@ -50,9 +50,15 @@ def print_summary(manifest: dict) -> None:
                 state += " (zip)"
         else:
             state = "NOT CLONED" if s["repoUrl"] else "no repository yet"
-        missing = [label for label, key in (("demo", "demoVideo"), ("walkthrough", "walkthroughVideo")) if not s[key]]
-        videos = "missing video: " + ", ".join(missing) if missing else "videos ok"
+        parts = []
+        for label, key in (("demo", "demoVideo"), ("walkthrough", "walkthroughVideo")):
+            source = s["videoSources"].get(key)
+            parts.append("%s %s" % (label, "(from README)" if source == "readme" else "ok" if source else "missing"))
+        videos = ", ".join(parts)
         print("  %-22s %-36s %s" % (s["name"], state, videos))
+    for s in manifest["students"]:
+        for note in s["videoNotes"]:
+            print("  note: %s's README: %s" % (s["name"], note))
     linked = {s["projectId"] for s in manifest["students"]}
     others = [p for p in manifest["projects"] if p["id"] not in linked]
     if others:

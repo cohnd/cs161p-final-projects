@@ -8,6 +8,8 @@ Shape (bump MANIFEST_VERSION when it changes incompatibly):
       "generated": "2026-12-04T20:15:00-08:00",
       "students": [                      # from students.csv, in roster order
         {"name", "repoUrl", "demoVideo", "walkthroughVideo",
+         "videoSources",                 # {"demoVideo": "roster" | "readme", ...} for links present
+         "videoNotes",                   # README video problems worth a look (see videos.py)
          "projectId"}                    # folder in projects/: their cloned repository,
                                          # else their uploaded zip, else null
       ],
@@ -30,7 +32,7 @@ import json
 import os
 import re
 
-from . import paths, uploads
+from . import paths, uploads, videos
 from .repos import last_commit_date, origin_url, parse_repo_url
 from .roster import load_roster
 from .settings import load_project_settings
@@ -87,6 +89,22 @@ def describe_project(folder: str, settings: dict) -> dict:
     }
 
 
+def student_videos(student, project: dict | None) -> tuple[dict, dict, list]:
+    """Demo/walkthrough links: students.csv first, then the project's README."""
+    links = {"demoVideo": student.demo_video or None, "walkthroughVideo": student.walkthrough_video or None}
+    sources = {k: "roster" for k, v in links.items() if v}
+    notes = []
+    if project and project.get("readme"):
+        text = scan.read_text(os.path.join(paths.PROJECTS_DIR, project["id"], project["readme"]))
+        found = videos.find_videos(text or "")
+        for kind, url in found.videos.items():
+            if not links[kind]:
+                links[kind] = url
+                sources[kind] = "readme"
+        notes = found.notes
+    return links, sources, notes
+
+
 def build_manifest() -> dict:
     settings = load_project_settings()
     projects = []
@@ -104,7 +122,8 @@ def build_manifest() -> dict:
         if ref:
             by_repo[ref.key] = p["id"]
 
-    project_ids = {p["id"] for p in projects}
+    by_id = {p["id"]: p for p in projects}
+    project_ids = set(by_id)
     students = []
     for s in load_roster():
         ref = s.repo
@@ -115,11 +134,13 @@ def build_manifest() -> dict:
                 project_id = ref.folder_name          # cloned without git metadata
         if project_id is None and uploads.folder_for(s.name) in project_ids:
             project_id = uploads.folder_for(s.name)   # handed in as a zip
+        links, sources, notes = student_videos(s, by_id.get(project_id))
         students.append({
             "name": s.name,
             "repoUrl": ref.web_url if ref else (s.github_url or None),
-            "demoVideo": s.demo_video or None,
-            "walkthroughVideo": s.walkthrough_video or None,
+            **links,
+            "videoSources": sources,
+            "videoNotes": notes,
             "projectId": project_id,
         })
 
