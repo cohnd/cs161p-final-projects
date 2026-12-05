@@ -30,6 +30,8 @@ On Windows you can double-click `start-hub.bat` instead of the second command.
 | Check everything | `python hub.py build` prints a summary of every student and project |
 
 `students.csv` columns: `name, github_url, demo_video, walkthrough_video`.
+The site is public, so names are **first name and last initial** (`Ada L.`).
+`add` and `import-zip` shorten a full name for you.
 Extra columns are kept and ignored, so you can add your own.
 
 ### project-settings.json
@@ -52,9 +54,9 @@ Fields: `entry`, `title`, `packages` (extra pip names), `cwd` (`"entry"` or
 For students who can't get their code onto GitHub:
 
 ```
-python hub.py import-zip "Downloads\Tide Tracker.zip" --name "Kimo Kainoa"
-git add projects/zip-kimo-kainoa
-git commit -m "Add Kimo Kainoa's project (zip)"
+python hub.py import-zip "Downloads\Tide Tracker.zip" --name "Ada L."
+git add projects/zip-ada-l
+git commit -m "Add Ada L.'s project (zip)"
 git push
 ```
 

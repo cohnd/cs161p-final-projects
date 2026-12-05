@@ -18,7 +18,7 @@ import sys
 
 from . import paths, repos, uploads
 from .manifest import write_manifest
-from .roster import Student, find_by_repo, load_roster, save_roster
+from .roster import Student, find_by_name, find_by_repo, load_roster, public_name, save_roster
 
 
 # ---------------------------------------------------------------- helpers ----
@@ -102,11 +102,14 @@ def cmd_add(args) -> int:
     students = load_roster()
     student = find_by_repo(students, ref)
     if student is None and args.name:
-        student = Student(name=args.name, github_url=ref.web_url)
-        students.append(student)
+        student = find_by_name(students, args.name)
+        if student is None:
+            student = Student(name=public_name(args.name))
+            students.append(student)
+        student.github_url = ref.web_url
     if student is not None:
         if args.name:
-            student.name = args.name
+            student.name = public_name(args.name)
         if args.demo:
             student.demo_video = args.demo
         if args.walkthrough:
@@ -121,17 +124,17 @@ def cmd_add(args) -> int:
 
 def cmd_import_zip(args) -> int:
     students = load_roster()
-    student = next((s for s in students if s.name.lower() == args.name.strip().lower()), None)
+    student = find_by_name(students, args.name)
     if student is None and not args.add:
         names = [s.name for s in students]
-        close = difflib.get_close_matches(args.name, names, n=3, cutoff=0.5)
+        close = difflib.get_close_matches(public_name(args.name), names, n=3, cutoff=0.5)
         print("No student named %r in students.csv." % args.name)
         if close:
             print("Did you mean: " + ", ".join(close) + "?")
         print("Use the name exactly as it appears there, or add --add to add a new student.")
         return 2
     if student is None:
-        student = Student(name=args.name.strip())
+        student = Student(name=public_name(args.name))
         students.append(student)
         save_roster(students)
         print("Roster: added %s" % student.name)
@@ -181,14 +184,14 @@ def make_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("add", help="add a repository (and optionally a student) and clone it")
     p.add_argument("url", help="GitHub URL or owner/repo")
-    p.add_argument("--name", help="student's name (adds/updates the students.csv row)")
+    p.add_argument("--name", help="student's name; saved as first name + last initial (adds/updates the students.csv row)")
     p.add_argument("--demo", help="YouTube link to the demo video")
     p.add_argument("--walkthrough", help="YouTube link to the walkthrough video")
     p.set_defaults(func=cmd_add)
 
     p = sub.add_parser("import-zip", help="add a project a student handed in as a .zip")
     p.add_argument("zip", help="path to the .zip file")
-    p.add_argument("--name", required=True, help="student's name as written in students.csv")
+    p.add_argument("--name", required=True, help="student's name: full ('Ada Lovelace') or as in students.csv ('Ada L.')")
     p.add_argument("--title", help="project title shown on the board (default: from the zip's name)")
     p.add_argument("--add", action="store_true", help="add the student to students.csv if they aren't there")
     p.set_defaults(func=cmd_import_zip)

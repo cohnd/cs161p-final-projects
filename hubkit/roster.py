@@ -2,7 +2,9 @@
 students.csv - the class roster the hub is organised around.
 
 Columns (header row required):
-    name               student's name
+    name               student's name as shown publicly: first name and last
+                       initial ("Ada L."), never a full last name, because
+                       this file and the board are published
     github_url         their project repository
     demo_video         YouTube link: short demo of the running program
     walkthrough_video  YouTube link: code walkthrough
@@ -20,6 +22,14 @@ from . import paths
 from .repos import RepoRef, parse_repo_url
 
 COLUMNS = ("name", "github_url", "demo_video", "walkthrough_video")
+
+
+def public_name(name: str) -> str:
+    """'Ada Lovelace' -> 'Ada L.'; names that are already short are left alone."""
+    parts = name.split()
+    if len(parts) < 2:
+        return name.strip()
+    return "%s %s." % (parts[0], parts[-1].rstrip(".")[:1].upper())
 
 
 @dataclass
@@ -67,6 +77,12 @@ def save_roster(students: list[Student], path: str = paths.ROSTER_PATH) -> None:
             writer.writerow([s.name, s.github_url, s.demo_video, s.walkthrough_video]
                             + [s.extra.get(k, "") for k in extra_cols])
     os.replace(tmp, path)
+
+
+def find_by_name(students: list[Student], name: str) -> Student | None:
+    """Match 'Ada Lovelace' or 'ada l.' to the roster's 'Ada L.'."""
+    wanted = public_name(name).lower()
+    return next((s for s in students if public_name(s.name).lower() == wanted), None)
 
 
 def find_by_repo(students: list[Student], ref: RepoRef) -> Student | None:

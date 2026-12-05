@@ -45,7 +45,7 @@ class ImportResult:
 
 
 def folder_for(student_name: str) -> str:
-    """'Kimo Kainoa' -> 'zip-kimo-kainoa'."""
+    """'Ada L.' -> 'zip-ada-l'."""
     slug = re.sub(r"[^a-z0-9]+", "-", student_name.lower()).strip("-")
     return PREFIX + (slug or "student")
 

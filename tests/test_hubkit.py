@@ -45,6 +45,9 @@ class RosterTests(unittest.TestCase):
             self.assertEqual(students[0].repo.folder_name, "ada-calc")
             self.assertEqual(students[0].extra, {"section": "A"})
             roster.save_roster(students, path)
+            self.assertEqual(roster.public_name("Ada Lovelace King"), "Ada K.")
+            self.assertEqual(roster.public_name("Ada K."), "Ada K.")
+            self.assertIs(roster.find_by_name([roster.Student("Ada L.")], "ada lovelace").name, "Ada L.")
             self.assertEqual(roster.load_roster(path)[0].extra, {"section": "A"})
 
 
@@ -113,10 +116,10 @@ class UploadTests(unittest.TestCase):
             "__MACOSX/My Project/._main.py": "x",
             "My Project/.DS_Store": "x",
         })
-        result = uploads.import_zip(path, "Kimo Kainoa", projects_dir=self.projects)
-        self.assertEqual(result.folder, "zip-kimo-kainoa")
+        result = uploads.import_zip(path, "Ada L.", projects_dir=self.projects)
+        self.assertEqual(result.folder, "zip-ada-l")
         self.assertEqual((result.files, result.py_files, result.dropped), (2, 1, 3))
-        root = os.path.join(self.projects, "zip-kimo-kainoa")
+        root = os.path.join(self.projects, "zip-ada-l")
         self.assertTrue(os.path.isfile(os.path.join(root, "main.py")))
         self.assertTrue(os.path.isfile(os.path.join(root, "data", "words.txt")))
         self.assertEqual(uploads.read_info(root)["zipFile"], "My Project.zip")
