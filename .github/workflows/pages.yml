@@ -10,7 +10,8 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "0 */3 * * *"
+    # Not on the hour: GitHub often drops scheduled runs at :00, when load is highest.
+    - cron: "23 */3 * * *"
   workflow_dispatch:
 
 permissions:
