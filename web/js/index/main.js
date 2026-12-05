@@ -1,5 +1,5 @@
 // Class board (index.html): one row per student in students.csv with their
-// project, links and a Run button; examples and other projects underneath.
+// project, links and a Run button, sorted by name; other projects underneath.
 // Designed to be embedded in an iframe (see lib/embed.js).
 import { SITE } from '../config.js';
 import { $, esc, plural } from '../lib/dom.js';
@@ -57,7 +57,9 @@ const emptyRow = (html) => `<tr class="empty-row"><td colspan="${COLUMNS}">${htm
 
 function render() {
   const query = $('#q').value.trim().toLowerCase();
-  const studentRows = hub.students.map((s) => ({ student: s, project: hub.project(s.projectId) }));
+  const studentRows = [...hub.students]
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
+    .map((s) => ({ student: s, project: hub.project(s.projectId) }));
   // Example projects (folders starting with _) never appear on the board; open them directly via run.html?p=<folder>.
   const otherRows = hub.unlinkedProjects().filter((p) => !p.example).map((p) => ({ student: null, project: p }));
   const shown = studentRows.filter((r) => matches(query, r));
