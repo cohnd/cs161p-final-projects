@@ -13,7 +13,7 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from hubkit import roster, uploads, videos  # noqa: E402
+from hubkit import progress, roster, uploads, videos  # noqa: E402
 from hubkit.repos import parse_repo_url  # noqa: E402
 from hubkit.shared import scan  # noqa: E402
 
@@ -206,6 +206,41 @@ class VideoTests(unittest.TestCase):
     def test_placeholders_find_nothing(self):
         found = self.find("## Videos\n- [Code Demo Not avalible yet](TBD)\n- Code Walkthrough (coming soon)\n")
         self.assertEqual((found.videos, found.notes), ({}, []))
+
+
+class ProgressTests(unittest.TestCase):
+    def test_readme_status_lines(self):
+        for text, state in (
+            ("Status: Ready for review", "ready"),
+            ("**Status:** ready to review", "ready"),
+            ("## Project status - In progress", "in-progress"),
+            ("Status: not ready yet", "in-progress"),
+            ("## Status\n\nReady for Review!", "ready"),
+            ("# My Game\nThis game has a status bar.", None),
+            ("Status: (fill this in)", None),
+        ):
+            self.assertEqual(progress.readme_state(text), state, text)
+
+    def test_code_state(self):
+        stats = lambda **kw: dict({"statements": 0, "branches": 0, "functions": 0, "inputs": 0, "placeholders": 0}, **kw)
+        self.assertEqual(progress.code_state(stats()), "just-started")
+        self.assertEqual(progress.code_state(stats(statements=3)), "just-started")           # welcome banner
+        self.assertEqual(progress.code_state(stats(statements=6, inputs=2)), "in-progress")
+        self.assertEqual(progress.code_state(stats(statements=30)), "in-progress")
+
+    def test_scanner_counts_real_work(self):
+        stub = scan.code_stats('"""Docs."""\nimport os\ndef main():\n    print("Welcome!")\nif __name__ == "__main__":\n    main()\n')
+        self.assertEqual((stub["statements"], stub["branches"], stub["inputs"]), (3, 0, 0))
+        real = scan.code_stats("while True:\n    x = input('> ')\n    if x == 'q':\n        break\n")
+        self.assertEqual((real["branches"], real["inputs"]), (2, 1))
+
+    def test_precedence(self):
+        project = {"codeStats": {"statements": 0, "branches": 0, "functions": 0, "inputs": 0, "placeholders": 0}}
+        self.assertEqual(progress.project_status("", "", project), {"state": "just-started", "source": "code"})
+        self.assertEqual(progress.project_status("", "Status: Ready for review", project)["source"], "readme")
+        self.assertEqual(progress.project_status("in progress", "Status: Ready for review", project),
+                         {"state": "in-progress", "source": "roster"})
+        self.assertIsNone(progress.project_status("", "", None))
 
 
 if __name__ == "__main__":

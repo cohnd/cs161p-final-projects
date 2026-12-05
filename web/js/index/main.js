@@ -6,8 +6,9 @@ import { $, esc, plural } from '../lib/dom.js';
 import { isEmbedded, setupEmbedding } from '../lib/embed.js';
 import { HubData, runUrl } from '../lib/hub-data.js';
 import { ICONS, collectLinks, linkPill, zipBadge } from '../lib/links.js';
+import { STATUS, statusBadge, statusLegend } from '../lib/status.js';
 
-const COLUMNS = 6;
+const COLUMNS = 7;
 let hub = null;
 
 function projectCell(project, student) {
@@ -40,6 +41,7 @@ function row({ student, project }) {
   return `<tr>
     <td class="student" data-label="Student">${name}</td>
     <td data-label="Project">${projectCell(project, student)}</td>
+    <td class="col-status" data-label="Status">${statusBadge(student?.status)}</td>
     <td class="col-link" data-label="Repo">${project?.source === 'zip' ? zipBadge(project) : linkPill(links.repoUrl)}</td>
     <td class="col-run" data-label="Run">${runCell(project)}</td>
     <td class="col-link" data-label="Demo">${linkPill(links.demoVideo)}</td>
@@ -49,7 +51,8 @@ function row({ student, project }) {
 
 function matches(query, { student, project }) {
   if (!query) return true;
-  const haystack = [student?.name, student?.repoUrl, project?.id, project?.title, project?.entry, ...(project?.imports || [])];
+  const haystack = [student?.name, student?.repoUrl, project?.id, project?.title, project?.entry,
+    STATUS[student?.status?.state]?.label, ...(project?.imports || [])];
   return haystack.some((v) => v && String(v).toLowerCase().includes(query));
 }
 
@@ -79,10 +82,14 @@ function render() {
   $('#others-wrap').hidden = !shownOthers.length;
   $('#others').innerHTML = shownOthers.map(row).join('');
 
-  const runnable = studentRows.filter((r) => r.project?.entry).length;
+  const count = (state) => studentRows.filter((r) => r.student.status?.state === state).length;
   const demos = studentRows.filter((r) => r.student.demoVideo).length;
   const walkthroughs = studentRows.filter((r) => r.student.walkthroughVideo).length;
-  $('#stats').textContent = `${plural(studentRows.length, 'student')} · ${runnable} runnable · ${plural(demos, 'demo')} · ${plural(walkthroughs, 'walkthrough')}`;
+  $('#stats').textContent = [
+    plural(studentRows.length, 'student'),
+    ...Object.entries(STATUS).map(([state, s]) => `${count(state)} ${s.label.toLowerCase()}`),
+    plural(demos, 'demo'), plural(walkthroughs, 'walkthrough'),
+  ].join(' · ');
 }
 
 async function main() {
@@ -104,6 +111,7 @@ async function main() {
   if (hub.generated) {
     $('#updated').textContent = `Updated ${hub.generated.toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}`;
   }
+  $('#legend').innerHTML = statusLegend();
   render();
   $('#q').addEventListener('input', render);
 }

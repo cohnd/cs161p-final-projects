@@ -29,7 +29,7 @@ On Windows you can double-click `start-hub.bat` instead of the second command.
 | Fix which file runs, or add packages | Edit `project-settings.json` (see below) |
 | Check everything | `python hub.py build` prints a summary of every student and project |
 
-`students.csv` columns: `name, github_url, demo_video, walkthrough_video`.
+`students.csv` columns: `name, github_url, demo_video, walkthrough_video, status`.
 The site is public, so names are **first name and last initial** (`Ada L.`).
 `add` and `import-zip` shorten a full name for you.
 Extra columns are kept and ignored, so you can add your own.
@@ -58,6 +58,20 @@ and decides which is which from the words near each link, such as
 Links in `students.csv` take precedence. `python hub.py build` shows where each
 link came from and notes READMEs whose links it couldn't label. The rules are
 in `hubkit/videos.py`.
+
+### Project status
+
+Each student's row has a **Status** badge, updated on every refresh:
+
+| Badge | Meaning | Comes from |
+| --- | --- | --- |
+| Ready for review | finished and ready to try | a line `Status: Ready for review` in the student's README |
+| In progress | real code, not marked ready | the code (or `Status: In progress` in the README) |
+| Just started | a placeholder that doesn't do anything yet | the code: empty, or a few lines with no `input()`, `if` or loops |
+
+A `status` value in `students.csv` (`ready`, `in progress`, `just started`)
+overrides both, e.g. for a zip upload or to correct a badge. The rules are in
+`hubkit/progress.py`.
 
 ### Projects handed in as a zip
 
@@ -147,6 +161,7 @@ hubkit/                desktop side (standard library only)
   manifest.py          builds projects.json (its docstring documents the format)
   uploads.py           projects handed in as a .zip (import-zip)
   videos.py            demo/walkthrough YouTube links found in READMEs
+  progress.py          the Status badge: ready / in progress / just started
   server.py            local server with the headers the runner needs
 
 web/

@@ -10,6 +10,7 @@ Shape (bump MANIFEST_VERSION when it changes incompatibly):
         {"name", "repoUrl", "demoVideo", "walkthroughVideo",
          "videoSources",                 # {"demoVideo": "roster" | "readme", ...} for links present
          "videoNotes",                   # README video problems worth a look (see videos.py)
+         "status",                       # {"state", "source"} or null; see progress.py
          "projectId"}                    # folder in projects/: their cloned repository,
                                          # else their uploaded zip, else null
       ],
@@ -20,7 +21,7 @@ Shape (bump MANIFEST_VERSION when it changes incompatibly):
          "repoUrl", "owner", "updated",
          "entry", "entryDetected", "entries", "cwd", "packages",
          "pyFiles", "imports", "requirements", "requirementsFile",
-         "warnings", "usesInput", "readme", "summary", "totalBytes",
+         "warnings", "usesInput", "codeStats", "readme", "summary", "totalBytes",
          "files": [{"path", "size"}], "skipped": [{"path", "reason"}]}
       ]
     }
@@ -32,7 +33,7 @@ import json
 import os
 import re
 
-from . import paths, uploads, videos
+from . import paths, progress, uploads, videos
 from .repos import last_commit_date, origin_url, parse_repo_url
 from .roster import load_roster
 from .settings import load_project_settings
@@ -81,6 +82,7 @@ def describe_project(folder: str, settings: dict) -> dict:
         "requirementsFile": info["requirementsFile"],
         "warnings": info["warnings"],
         "usesInput": info["usesInput"],
+        "codeStats": info["codeStats"],
         "readme": info["readme"],
         "summary": info["summary"],
         "totalBytes": info["totalBytes"],
@@ -89,20 +91,25 @@ def describe_project(folder: str, settings: dict) -> dict:
     }
 
 
-def student_videos(student, project: dict | None) -> tuple[dict, dict, list]:
+def readme_text(project: dict | None) -> str:
+    if not project or not project.get("readme"):
+        return ""
+    try:
+        return scan.read_text(os.path.join(paths.PROJECTS_DIR, project["id"], project["readme"])) or ""
+    except OSError:
+        return ""
+
+
+def student_videos(student, readme: str) -> tuple[dict, dict, list]:
     """Demo/walkthrough links: students.csv first, then the project's README."""
     links = {"demoVideo": student.demo_video or None, "walkthroughVideo": student.walkthrough_video or None}
     sources = {k: "roster" for k, v in links.items() if v}
-    notes = []
-    if project and project.get("readme"):
-        text = scan.read_text(os.path.join(paths.PROJECTS_DIR, project["id"], project["readme"]))
-        found = videos.find_videos(text or "")
-        for kind, url in found.videos.items():
-            if not links[kind]:
-                links[kind] = url
-                sources[kind] = "readme"
-        notes = found.notes
-    return links, sources, notes
+    found = videos.find_videos(readme)
+    for kind, url in found.videos.items():
+        if not links[kind]:
+            links[kind] = url
+            sources[kind] = "readme"
+    return links, sources, found.notes
 
 
 def build_manifest() -> dict:
@@ -134,13 +141,16 @@ def build_manifest() -> dict:
                 project_id = ref.folder_name          # cloned without git metadata
         if project_id is None and uploads.folder_for(s.name) in project_ids:
             project_id = uploads.folder_for(s.name)   # handed in as a zip
-        links, sources, notes = student_videos(s, by_id.get(project_id))
+        project = by_id.get(project_id)
+        readme = readme_text(project)
+        links, sources, notes = student_videos(s, readme)
         students.append({
             "name": s.name,
             "repoUrl": ref.web_url if ref else (s.github_url or None),
             **links,
             "videoSources": sources,
             "videoNotes": notes,
+            "status": progress.project_status(s.status, readme, project),
             "projectId": project_id,
         })
 

@@ -64,6 +64,17 @@ code, .mono { font-family: var(--mono); font-size: 0.9em; }
 .chip.err { color: var(--err); background: var(--err-soft); border-color: #fecdd6; font-family: var(--sans); }
 .chip.ok { color: var(--ok); background: var(--ok-soft); border-color: #abefc6; }
 
+/* project status badges (web/js/lib/status.js) */
+.status {
+  display: inline-block; padding: 0 9px; border-radius: 999px; line-height: 22px; white-space: nowrap;
+  font-size: 12px; font-weight: 600; border: 1px solid transparent; cursor: default;
+}
+.status.ready { color: var(--ok); background: var(--ok-soft); border-color: #abefc6; }
+.status.progress { color: #b54708; background: #fffaeb; border-color: #fedf89; }
+.status.started { color: var(--muted); background: var(--surface-2); border-color: var(--line); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 12px; color: var(--muted); font-size: 12.5px; }
+.legend .status { margin-right: 4px; }
+
 /* repository / demo / walkthrough links (web/js/lib/links.js) */
 .link-pill {
   display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px;
@@ -102,7 +113,7 @@ code, .mono { font-family: var(--mono); font-size: 0.9em; }
 .roster .project-meta { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
 .roster .project-meta code { color: var(--text-2); }
 .roster .none { color: var(--faint); }
-.roster .col-link, .roster .col-run { white-space: nowrap; }
+.roster .col-link, .roster .col-run, .roster .col-status { white-space: nowrap; }
 .roster .empty-row td { padding: 34px 20px; color: var(--muted); }
 .roster .empty-row h2 { margin: 0 0 6px; font-size: 16px; color: var(--text); }
 .roster pre { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; }

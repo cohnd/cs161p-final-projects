@@ -274,6 +274,61 @@ def rank_entries(sources: dict, local_imports: set) -> list:
     return [s[3] for s in scored]
 
 
+_PLACEHOLDER = re.compile(r"\bTODO\b|coming soon|not (?:yet )?implemented|work in progress|\bWIP\b", re.I)
+_BRANCHES = (ast.If, ast.For, ast.While, ast.Try, ast.With, ast.AsyncFor, ast.AsyncWith)
+
+
+def code_stats(src: str) -> dict:
+    """How much a source file actually does: used to spot placeholder projects.
+
+    statements    executable statements, not counting docstrings, imports or the
+                  `if __name__ == "__main__":` line
+    branches      if/for/while/try blocks (the main guard doesn't count)
+    functions     def/class definitions
+    inputs        calls to input()
+    placeholders  TODO, "coming soon", "not implemented", "work in progress"
+    """
+    stats = {"statements": 0, "branches": 0, "functions": 0, "inputs": 0,
+             "placeholders": len(_PLACEHOLDER.findall(src))}
+    try:
+        tree = ast.parse(src)
+    except (SyntaxError, ValueError):
+        lines = [l.strip() for l in src.splitlines()]
+        code = [l for l in lines if l and not l.startswith("#")]
+        stats["statements"] = len(code)
+        stats["branches"] = sum(1 for l in code if re.match(r"(if|for|while|try)\b", l))
+        stats["inputs"] = src.count("input(")
+        return stats
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "input":
+            stats["inputs"] += 1
+        if not isinstance(node, ast.stmt):
+            continue
+        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+            continue                                    # docstring or bare string
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            continue
+        if isinstance(node, ast.If) and _MAIN_GUARD.match(ast.get_source_segment(src, node) or ""):
+            continue
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            stats["functions"] += 1
+        elif isinstance(node, _BRANCHES):
+            stats["branches"] += 1
+        stats["statements"] += 1
+    return stats
+
+
+def project_code_stats(sources: dict) -> dict:
+    """code_stats summed over the project's files (test files left out)."""
+    total = {"statements": 0, "branches": 0, "functions": 0, "inputs": 0, "placeholders": 0}
+    for rel, src in sources.items():
+        if _TEST_FILE.match(rel.rsplit("/", 1)[-1]):
+            continue
+        for key, value in code_stats(src).items():
+            total[key] += value
+    return total
+
+
 def parse_requirements(text: str) -> list:
     reqs = []
     for line in text.splitlines():
@@ -399,6 +454,7 @@ def scan_project(root: str) -> dict:
         "requirementsFile": req_files[0] if req_files else None,
         "warnings": warnings,
         "usesInput": any("input(" in s for s in sources.values()),
+        "codeStats": project_code_stats(sources),
         "readme": readme,
         "summary": summary,
         "totalBytes": sum(size for _rel, size in files),

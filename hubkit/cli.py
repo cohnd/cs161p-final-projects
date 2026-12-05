@@ -48,6 +48,8 @@ def print_summary(manifest: dict) -> None:
             state = ("runs %s" % p["entry"]) if p["entry"] else "no Python files"
             if p["source"] == "zip":
                 state += " (zip)"
+            if s["status"]:
+                state = "%-12s %s" % (s["status"]["state"], state)
         else:
             state = "NOT CLONED" if s["repoUrl"] else "no repository yet"
         parts = []
@@ -55,7 +57,7 @@ def print_summary(manifest: dict) -> None:
             source = s["videoSources"].get(key)
             parts.append("%s %s" % (label, "(from README)" if source == "readme" else "ok" if source else "missing"))
         videos = ", ".join(parts)
-        print("  %-22s %-36s %s" % (s["name"], state, videos))
+        print("  %-14s %-46s %s" % (s["name"], state, videos))
     for s in manifest["students"]:
         for note in s["videoNotes"]:
             print("  note: %s's README: %s" % (s["name"], note))

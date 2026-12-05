@@ -4,6 +4,7 @@ import { $, esc, projectFileUrl } from '../lib/dom.js';
 import { HubData } from '../lib/hub-data.js';
 import { linkPills } from '../lib/links.js';
 import { getPref, projectPrefs, setPref } from '../lib/prefs.js';
+import { statusBadge } from '../lib/status.js';
 import { LineInput } from './line-input.js';
 import { FromWorker } from './protocol.js';
 import { RunOptions } from './run-options.js';
@@ -50,6 +51,7 @@ class Runner {
     document.title = `${student ? student.name : project.title} · Run`;
     $('#title').textContent = project.title;
     $('#student').textContent = student ? student.name : '';
+    $('#status').innerHTML = student?.status ? statusBadge(student.status) : '';
     $('#links').innerHTML = linkPills(student, project);
     this.panel.setProject(project, student);
 
