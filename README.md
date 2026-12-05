@@ -104,7 +104,7 @@ Student repositories aren't stored in this repository (`.gitignore` leaves out
 everything in `projects/` except the examples). Instead,
 `.github/workflows/pages.yml` clones every repository in `students.csv`,
 builds `projects.json` and publishes the site. It runs on every push to
-`main`, every 6 hours to pick up new student commits, and on demand from the
+`main`, every 3 hours to pick up new student commits, and on demand from the
 **Actions** tab (*Deploy to GitHub Pages* > *Run workflow*).
 
 One-time setup: in the GitHub repository go to **Settings > Pages** and set
