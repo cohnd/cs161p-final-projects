@@ -101,7 +101,9 @@ async function main() {
       Start the hub with <code>python hub.py</code>. (${esc(err.message)})`);
     return;
   }
-  if (hub.generated) $('#updated').textContent = `Updated ${hub.generated.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
+  if (hub.generated) {
+    $('#updated').textContent = `Updated ${hub.generated.toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}`;
+  }
   render();
   $('#q').addEventListener('input', render);
 }
