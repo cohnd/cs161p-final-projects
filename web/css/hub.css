@@ -53,7 +53,7 @@ code, .mono { font-family: var(--mono); font-size: 0.9em; }
 .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.45; cursor: default; pointer-events: none; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
-.btn.small { height: 26px; padding: 0 10px; font-size: 12px; }
+.btn.small { height: 24px; padding: 0 9px; font-size: 12px; }
 .btn svg, .link-pill svg { width: 14px; height: 14px; flex: none; }
 
 .chip {
@@ -66,18 +66,18 @@ code, .mono { font-family: var(--mono); font-size: 0.9em; }
 
 /* project status badges (web/js/lib/status.js) */
 .status {
-  display: inline-block; padding: 0 9px; border-radius: 999px; line-height: 22px; white-space: nowrap;
+  display: inline-block; padding: 0 8px; border-radius: 999px; line-height: 20px; white-space: nowrap;
   font-size: 12px; font-weight: 600; border: 1px solid transparent; cursor: default;
 }
 .status.ready { color: var(--ok); background: var(--ok-soft); border-color: #abefc6; }
 .status.progress { color: #b54708; background: #fffaeb; border-color: #fedf89; }
 .status.started { color: var(--muted); background: var(--surface-2); border-color: var(--line); }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 12px; color: var(--muted); font-size: 12.5px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 8px; color: var(--muted); font-size: 12.5px; }
 .legend .status { margin-right: 4px; }
 
 /* repository / demo / walkthrough links (web/js/lib/links.js) */
 .link-pill {
-  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border-radius: 999px;
   background: var(--link-soft); color: var(--link); font-size: 12.5px; font-weight: 600; white-space: nowrap;
 }
 .link-pill:hover { background: #e0e9ff; text-decoration: none; }
@@ -89,12 +89,12 @@ code, .mono { font-family: var(--mono); font-size: 0.9em; }
 .links { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
 /* ---------- board (index.html) ---------- */
-.board { max-width: 1120px; margin: 0 auto; padding: 40px 28px 48px; }
-.board-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
-.board-head h1 { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; }
-.board-head p { margin: 6px 0 0; color: var(--muted); }
+.board { max-width: 1120px; margin: 0 auto; padding: 24px 20px 28px; }
+.board-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 12px; }
+.board-head h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; }
+.board-head p { margin: 2px 0 0; color: var(--muted); }
 .search input {
-  width: 260px; height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line);
+  width: 240px; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line);
   background: var(--surface); color: var(--text); font: 14px var(--sans); box-shadow: var(--shadow);
 }
 .search input:focus { outline: none; border-color: #99d5cf; box-shadow: 0 0 0 3px var(--accent-soft); }
@@ -102,15 +102,15 @@ code, .mono { font-family: var(--mono); font-size: 0.9em; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
 .roster { width: 100%; border-collapse: collapse; }
 .roster th {
-  text-align: left; padding: 11px 16px; background: var(--surface-2); border-bottom: 1px solid var(--line);
+  text-align: left; padding: 7px 10px; background: var(--surface-2); border-bottom: 1px solid var(--line);
   font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); white-space: nowrap;
 }
-.roster td { padding: 13px 16px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
+.roster td { line-height: 1.35; padding: 5px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
 .roster tbody tr:last-child td { border-bottom: 0; }
 .roster tbody tr:hover td { background: #fbfcfd; }
 .roster .student { font-weight: 600; white-space: nowrap; }
 .roster .project-title { color: var(--text); font-weight: 500; }
-.roster .project-meta { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.roster .project-meta { color: var(--muted); font-size: 12px; margin-top: 0; }
 .roster .project-meta code { color: var(--text-2); }
 .roster .none { color: var(--faint); }
 .roster .col-link, .roster .col-run, .roster .col-status { white-space: nowrap; }
@@ -118,15 +118,17 @@ code, .mono { font-family: var(--mono); font-size: 0.9em; }
 .roster .empty-row h2 { margin: 0 0 6px; font-size: 16px; color: var(--text); }
 .roster pre { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; }
 
-.board-foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 12px; color: var(--muted); font-size: 12.5px; }
+.board-foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 8px; color: var(--muted); font-size: 12.5px; }
 .refresh { margin-left: 14px; font-weight: 600; }
 .banner { padding: 11px 14px; border-radius: 8px; margin: 0 0 16px; border: 1px solid #fedf89; background: var(--warn-soft); color: #7a2e0e; }
-.section-title { margin: 32px 0 10px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+.section-title { margin: 20px 0 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
 
 /* embedded in an iframe (e.g. a course page): tighter, borderless edges */
+.embedded, .embedded body { overflow: hidden; }          /* never show the frame's own scrollbar */
+.embedded, .embedded body { height: auto; }                /* so the reported height is the content's, not the frame's */
 .embedded body { background: var(--surface); }
-.embedded .board { padding: 16px 16px 20px; max-width: none; }
-.embedded .board-head h1 { font-size: 22px; }
+.embedded .board { padding: 8px 10px 10px; max-width: none; }
+.embedded .board-head h1 { font-size: 20px; }
 
 /* narrow screens / narrow iframes: each row becomes a small card */
 @media (max-width: 720px) {
