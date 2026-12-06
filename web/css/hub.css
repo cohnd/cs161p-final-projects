@@ -130,16 +130,18 @@ code, .mono { font-family: var(--mono); font-size: 0.9em; }
 .embedded .board { padding: 8px 10px 10px; max-width: none; }
 .embedded .board-head h1 { font-size: 20px; }
 
-/* narrow screens / narrow iframes: each row becomes a small card */
+/* narrow screens / narrow iframes: each row becomes a compact card, a few
+   short lines of pills instead of a label + value per field */
 @media (max-width: 720px) {
   .roster thead { display: none; }
-  .roster, .roster tbody, .roster tr, .roster td { display: block; width: 100%; }
-  .roster tr { padding: 12px 14px; border-bottom: 1px solid var(--line-soft); }
-  .roster td { padding: 3px 0; border: 0; }
-  .roster td[data-label]:not(.student)::before {
-    content: attr(data-label); display: inline-block; width: 100px; color: var(--muted); font-size: 12px;
-  }
-  .roster .student { font-size: 15px; }
+  .roster, .roster tbody { display: block; width: 100%; }
+  .roster tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 7px 10px; border-bottom: 1px solid var(--line-soft); }
+  .roster td { display: block; padding: 0; border: 0; }
+  .roster .student { flex: 0 0 auto; font-size: 14px; }
+  .roster td[data-label="Project"] { flex: 1 1 140px; }
+  .roster .empty-row td { flex: 1 1 100%; }
+  /* "—" placeholders only matter in the wide table */
+  .roster td:has(> .link-none), .roster td.col-run:has(> .none), .roster td.col-status:has(> .none) { display: none; }
   .search input { width: 100%; }
   .search { width: 100%; }
 }
