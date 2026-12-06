@@ -18,8 +18,7 @@ export function setupEmbedding() {
   document.documentElement.classList.add('embedded');
   let last = 0;
   const report = () => {
-    // body, not <html>: the root's scrollHeight never drops below the frame's own height
-    const height = Math.ceil(document.body.getBoundingClientRect().height);
+    const height = Math.ceil(document.documentElement.scrollHeight);
     if (height !== last) {
       last = height;
       window.parent.postMessage({ type: 'pyhub:height', height }, '*');

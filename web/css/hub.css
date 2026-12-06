@@ -124,9 +124,6 @@ code, .mono { font-family: var(--mono); font-size: 0.9em; }
 .section-title { margin: 20px 0 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
 
 /* embedded in an iframe (e.g. a course page): tighter, borderless edges */
-/* Height follows the content so the reported height is the content's, not the frame's.
-   No overflow rule: if the content is taller than the iframe, the iframe scrolls. */
-.embedded, .embedded body { height: auto; }
 .embedded body { background: var(--surface); }
 .embedded .board { padding: 8px 10px 10px; max-width: none; }
 /* If the content is taller than the iframe, the frame scrolls. Many browsers hide
