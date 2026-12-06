@@ -142,6 +142,8 @@ def build_manifest() -> dict:
         if project_id is None and uploads.folder_for(s.name) in project_ids:
             project_id = uploads.folder_for(s.name)   # handed in as a zip
         project = by_id.get(project_id)
+        if project and s.title:
+            project["title"] = s.title                # students.csv overrides the default title
         readme = readme_text(project)
         links, sources, notes = student_videos(s, readme)
         students.append({

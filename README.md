@@ -25,11 +25,12 @@ On Windows you can double-click `start-hub.bat` instead of the second command.
 | Add one from the command line | `python hub.py add https://github.com/OWNER/REPO --name "Student Name"` |
 | Add video links | Usually nothing: YouTube links in a student's README are picked up on every refresh (see below). To set or correct one, fill in `demo_video` / `walkthrough_video` in `students.csv`, which always wins |
 | Get students' latest commits | `python hub.py sync --update` |
-| Add a project handed in as a .zip | `python hub.py import-zip path	o\project.zip --name "Student Name"`, then commit and push (see below) |
+| Add a project handed in as a .zip | `python hub.py import-zip path/to/project.zip --name "Student Name"`, then commit and push (see below) |
 | Fix which file runs, or add packages | Edit `project-settings.json` (see below) |
 | Check everything | `python hub.py build` prints a summary of every student and project |
 
-`students.csv` columns: `name, github_url, demo_video, walkthrough_video, status`.
+`students.csv` columns: `name, github_url, demo_video, walkthrough_video, status, title`
+(`title` is the project name shown on the board; leave it empty to use the repository's name).
 The site is public, so names are **first name and last initial** (`Ada L.`).
 `add` and `import-zip` shorten a full name for you.
 Extra columns are kept and ignored, so you can add your own.
@@ -42,7 +43,7 @@ the folder name in `projects/`:
 
 ```json
 {
-  "MalangAlkalo-savings_goal_tracker": { "entry": "src/app.py", "packages": ["numpy"], "cwd": "root" }
+  "OWNER-REPO": { "entry": "src/app.py", "packages": ["numpy"], "cwd": "root" }
 }
 ```
 

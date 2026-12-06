@@ -10,6 +10,8 @@ Columns (header row required):
     walkthrough_video  YouTube link: code walkthrough
     status             optional override of the board's Status badge:
                        "ready", "in progress" or "just started" (see progress.py)
+    title              optional project name shown on the board (default: the
+                       repository's name)
 
 Edit it in Excel/Sheets or a text editor. Extra columns are kept but ignored,
 so new fields can be added later without breaking anything.
@@ -23,7 +25,7 @@ from dataclasses import dataclass, field
 from . import paths
 from .repos import RepoRef, parse_repo_url
 
-COLUMNS = ("name", "github_url", "demo_video", "walkthrough_video", "status")
+COLUMNS = ("name", "github_url", "demo_video", "walkthrough_video", "status", "title")
 
 
 def public_name(name: str) -> str:
@@ -41,6 +43,7 @@ class Student:
     demo_video: str = ""
     walkthrough_video: str = ""
     status: str = ""
+    title: str = ""
     extra: dict = field(default_factory=dict)     # unknown columns, preserved on save
 
     @property
@@ -64,6 +67,7 @@ def load_roster(path: str = paths.ROSTER_PATH) -> list[Student]:
                 demo_video=row.pop("demo_video", ""),
                 walkthrough_video=row.pop("walkthrough_video", ""),
                 status=row.pop("status", ""),
+                title=row.pop("title", ""),
                 extra=row,
             ))
     return students
@@ -78,7 +82,7 @@ def save_roster(students: list[Student], path: str = paths.ROSTER_PATH) -> None:
         writer = csv.writer(f)
         writer.writerow(list(COLUMNS) + extra_cols)
         for s in students:
-            writer.writerow([s.name, s.github_url, s.demo_video, s.walkthrough_video, s.status]
+            writer.writerow([s.name, s.github_url, s.demo_video, s.walkthrough_video, s.status, s.title]
                             + [s.extra.get(k, "") for k in extra_cols])
     os.replace(tmp, path)
 

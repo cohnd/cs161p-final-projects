@@ -3,9 +3,9 @@ project-settings.json - optional per-project overrides, keyed by folder name
 in projects/. Every field is optional:
 
     {
-      "MalangAlkalo-savings_goal_tracker": {
+      "OWNER-REPO": {
         "entry": "src/main.py",      file to run (instead of the auto-detected one)
-        "title": "Savings Tracker",  display name
+        "title": "Calculator",       display name (students.csv has a title column too)
         "packages": ["numpy"],       extra pip packages to install
         "cwd": "root",               working folder: "entry" (default) or "root"
         "hidden": true               leave it off the project list

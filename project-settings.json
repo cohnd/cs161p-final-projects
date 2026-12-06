@@ -1,25 +1,3 @@
 {
-  "$comment": "Optional per-project overrides, keyed by folder name in projects/. Fields: entry (file to run), title, packages (extra pip names), cwd ('entry' or 'root'), hidden (true = leave off the list). See hubkit/settings.py.",
-  "Abdilamir-discovery-call-scorer": { "title": "Discovery Call Scorer" },
-  "prestona2-crypto-CS161-Baccarat": { "title": "Baccarat Game" },
-  "VeloxVenari-Poker-Tracker-Project": { "title": "Poker Session Tracker" },
-  "botelhob174-Joking-Around": { "title": "Joking Around" },
-  "bernatzkic-Guess-the-Animal": { "title": "Guess the Animal" },
-  "BunR0ADZ-Virus_detector_game": { "title": "Virus Detector" },
-  "Yagomarin-Surf_Forecast": { "title": "Surf Forecaster" },
-  "IJ417-Project": { "title": "Random Multiplication" },
-  "Johnsonj1889-My-Rocket-Programs": { "title": "My Rocket Programs" },
-  "santanaja-I-Final-Project-Flash-Card-Study-Tool": { "title": "Flash Card Study Tool" },
-  "parram-create-network-device-inventory": { "title": "Network Device Inventory" },
-  "bloodk-blip-Number-Detective": { "title": "Number Detective" },
-  "MalangAlkalo-savings_goal_tracker": { "title": "Savings Goal Tracker" },
-  "programprinzess-Color-Palette": { "title": "Color Palette" },
-  "jacksonq-school-Quentins-CS161P-Final": { "title": "10,000" },
-  "Steven-Trent-mtg-commander-tracker": { "title": "MTG Commander Life & Tax Tracker" },
-  "Zinibow-Quiz-Game-Thing": { "title": "Quiz Game" },
-  "urbent-RockPaperSword": { "title": "Rock, Paper, Sword" },
-  "waynejamison-Final-Project": { "title": "File Integrity Monitor" },
-  "kainoak-gif-Black-Jack-Game": { "title": "Blackjack Game" },
-  "_example-console": { "title": "Example: Word Guess (console)" },
-  "_example-packages": { "title": "Example: Grade Stats (packages + chart)" }
+  "$comment": "Optional per-project overrides, keyed by folder name in projects/. Fields: entry (file to run), title, packages (extra pip names), cwd ('entry' or 'root'), hidden (true = leave off the list). See hubkit/settings.py. Project titles live in students.csv (title column)."
 }
