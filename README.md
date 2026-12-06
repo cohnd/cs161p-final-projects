@@ -130,9 +130,11 @@ everything in `projects/` except the examples). Instead,
 `.github/workflows/pages.yml` clones every repository in `students.csv`,
 builds `projects.json` and publishes the site. It runs on every push to
 `main`, and on demand from the **Actions** tab (*Deploy to GitHub Pages* > *Run
-workflow*). `.github/workflows/refresh.yml` starts it every hour (at :23) to pick
-up new student commits. The timer is a separate workflow because deploys GitHub
-started from a `schedule` trigger didn't replace the live site.
+workflow*). a timer outside GitHub starts it every hour (at :23) to pick up new student
+commits, because deploys GitHub started from its own `schedule` trigger never
+replaced the live site. The timer is a cron job that POSTs to
+`/repos/<user>/<repository>/actions/workflows/pages.yml/dispatches` with a
+fine-grained token (Actions: read and write, this repository only).
 
 To refresh right away, open the site with `?admin` on the end
 (`https://<user>.github.io/<repository>/?admin`). A **Refresh now** link appears

@@ -3,7 +3,7 @@
 # Student repositories are not stored in this repository (see .gitignore).
 # Instead, each deploy clones them fresh with `python hub.py sync`, rebuilds
 # projects.json, and publishes the result. Runs on every push to main, every
-# hour (to pick up new student commits; see refresh.yml), and on demand from the
+# hour (started by an outside timer; see the README), and on demand from the
 # Actions tab.
 name: Deploy to GitHub Pages
 
