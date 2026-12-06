@@ -89,9 +89,7 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(scan.scan_project(self.dir)["imports"], ["requests"])
 
     def test_web_server_warning(self):
-        self.write("api.py", "from fastapi import FastAPI
-app = FastAPI()
-")
+        self.write("api.py", "from fastapi import FastAPI\napp = FastAPI()\n")
         self.assertEqual([w["module"] for w in scan.scan_project(self.dir)["warnings"]], ["fastapi"])
 
     def test_notebook_magics(self):
