@@ -88,6 +88,12 @@ class ScanTests(unittest.TestCase):
         self.write("app.py", "import requests\nmatch = (\n")      # unparseable
         self.assertEqual(scan.scan_project(self.dir)["imports"], ["requests"])
 
+    def test_web_server_warning(self):
+        self.write("api.py", "from fastapi import FastAPI
+app = FastAPI()
+")
+        self.assertEqual([w["module"] for w in scan.scan_project(self.dir)["warnings"]], ["fastapi"])
+
     def test_notebook_magics(self):
         cells = scan.notebook_cells('{"cells": [{"cell_type": "code", "source": ["%matplotlib inline\\n", "x = 1"]}]}')
         self.assertEqual(cells, ["pass  # %matplotlib inline\nx = 1"])

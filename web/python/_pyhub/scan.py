@@ -94,6 +94,11 @@ BROWSER_LIMITS = {
     "requests": "Web requests only work for sites that allow cross-origin (CORS) access.",
 }
 
+# Web servers: they run, but a browser tab has no port to serve pages on.
+_WEB_SERVER = "%s is a web server; running it shows no page. See the demo video or read the code."
+BROWSER_LIMITS.update({name: _WEB_SERVER % name for name in
+                       ("fastapi", "flask", "django", "streamlit", "gradio", "dash", "bottle", "tornado", "uvicorn")})
+
 # Removed from the standard library in 3.12/3.13 but still "stdlib" to old code
 REMOVED_STDLIB = {
     "imp", "distutils", "asynchat", "asyncore", "smtpd", "cgi", "cgitb",
