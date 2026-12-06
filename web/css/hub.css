@@ -129,6 +129,13 @@ code, .mono { font-family: var(--mono); font-size: 0.9em; }
 .embedded, .embedded body { height: auto; }
 .embedded body { background: var(--surface); }
 .embedded .board { padding: 8px 10px 10px; max-width: none; }
+/* If the content is taller than the iframe, the frame scrolls. Many browsers hide
+   such scrollbars until you scroll, so draw a permanent, visible one. */
+.embedded { scrollbar-color: #98a2b3 #eef0f3; }
+.embedded::-webkit-scrollbar { width: 12px; }
+.embedded::-webkit-scrollbar-track { background: #eef0f3; }
+.embedded::-webkit-scrollbar-thumb { background: #98a2b3; border-radius: 6px; border: 2px solid #eef0f3; }
+
 .embedded .board-head h1 { font-size: 20px; }
 
 /* narrow screens / narrow iframes: each row becomes a compact card, a few
