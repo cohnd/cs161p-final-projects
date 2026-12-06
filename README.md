@@ -129,8 +129,10 @@ Student repositories aren't stored in this repository (`.gitignore` leaves out
 everything in `projects/` except the examples). Instead,
 `.github/workflows/pages.yml` clones every repository in `students.csv`,
 builds `projects.json` and publishes the site. It runs on every push to
-`main`, every 3 hours to pick up new student commits, and on demand from the
-**Actions** tab (*Deploy to GitHub Pages* > *Run workflow*).
+`main`, and on demand from the **Actions** tab (*Deploy to GitHub Pages* > *Run
+workflow*). `.github/workflows/refresh.yml` starts it every hour (at :23) to pick
+up new student commits. The timer is a separate workflow because deploys GitHub
+started from a `schedule` trigger didn't replace the live site.
 
 To refresh right away, open the site with `?admin` on the end
 (`https://<user>.github.io/<repository>/?admin`). A **Refresh now** link appears

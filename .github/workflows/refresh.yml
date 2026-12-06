@@ -1,0 +1,27 @@
+# Starts the "Deploy to GitHub Pages" workflow on a timer, so the board picks up
+# students' new commits without anyone clicking anything.
+#
+# Why a separate workflow: deploys that GitHub starts from a `schedule` trigger
+# reported success but never replaced the live site, while deploys started by a
+# push or by "Run workflow" did. So the timer only *starts* pages.yml, and that
+# run is a normal on-demand one. Hourly because GitHub skips many scheduled
+# runs (often at busy times); the ones that run keep the site fresh.
+name: Refresh the board
+
+on:
+  schedule:
+    # Not on the hour: GitHub often drops scheduled runs at :00, when load is highest.
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start the deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
