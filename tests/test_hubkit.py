@@ -212,6 +212,16 @@ class VideoTests(unittest.TestCase):
         self.assertEqual((found.videos, found.notes), ({}, []))
 
 
+class FindReadmeTests(unittest.TestCase):
+    def test_other_markdown_files_count(self):
+        files = lambda *names: [(n, 1) for n in names]
+        self.assertEqual(scan.find_readme(files("main.py", "README.md", "notes.md")), "README.md")
+        self.assertEqual(scan.find_readme(files("main.py", "PROJECTREADME.md", "notes.md")), "PROJECTREADME.md")
+        self.assertEqual(scan.find_readme(files("main.py", "CIS161 Final Project.md")), "CIS161 Final Project.md")
+        self.assertEqual(scan.find_readme(files("a/README.md", "PROJECTREADME.md")), "a/README.md")
+        self.assertIsNone(scan.find_readme(files("main.py", "requirements.txt")))
+
+
 class NewestProjectTests(unittest.TestCase):
     def test_newer_wins_and_repository_wins_ties(self):
         by_id = {"repo": {"updated": "2026-12-02T10:00:00-08:00"},

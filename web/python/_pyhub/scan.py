@@ -352,12 +352,18 @@ def requirement_name(spec: str) -> str:
 
 
 def find_readme(files) -> str | None:
-    best = None
-    for rel, _size in files:
+    """The README: README*, else a Markdown file with 'readme' in its name (PROJECTREADME.md),
+    else any Markdown file (a student's 'Final Project.md'). Shallowest folder wins."""
+    def rank(rel):
         name = rel.rsplit("/", 1)[-1].lower()
-        if name.startswith("readme") and (best is None or rel.count("/") < best.count("/")):
-            best = rel
-    return best
+        if name.startswith("readme"):
+            return 0
+        if name.endswith((".md", ".markdown")):
+            return 1 if "readme" in name else 2
+        return None
+
+    ranked = [(r, rel.count("/"), rel) for rel, _size in files if (r := rank(rel)) is not None]
+    return min(ranked)[2] if ranked else None
 
 
 def readme_summary(text: str, limit: int = 220) -> str:
