@@ -156,9 +156,12 @@ def build_manifest() -> dict:
     by_id = {p["id"]: p for p in projects}
     project_ids = set(by_id)
     students = []
+    superseded = set()                            # a student's other folder, once the newer one is chosen
     for s in load_roster():
         ref = s.repo
-        project_id = newest(by_id, student_project_ids(s, by_repo, project_ids))
+        candidates = student_project_ids(s, by_repo, project_ids)
+        project_id = newest(by_id, candidates)
+        superseded.update(c for c in candidates if c != project_id)
         project = by_id.get(project_id)
         if project and s.title:
             project["title"] = s.title                # students.csv overrides the default title
@@ -173,6 +176,8 @@ def build_manifest() -> dict:
             "status": progress.project_status(s.status, readme, project),
             "projectId": project_id,
         })
+
+    projects = [p for p in projects if p["id"] not in superseded]    # one row per student, not two
 
     return {
         "version": MANIFEST_VERSION,
