@@ -13,7 +13,7 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from hubkit import progress, roster, uploads, videos  # noqa: E402
+from hubkit import manifest, progress, roster, uploads, videos  # noqa: E402
 from hubkit.repos import parse_repo_url  # noqa: E402
 from hubkit.shared import scan  # noqa: E402
 
@@ -210,6 +210,19 @@ class VideoTests(unittest.TestCase):
     def test_placeholders_find_nothing(self):
         found = self.find("## Videos\n- [Code Demo Not avalible yet](TBD)\n- Code Walkthrough (coming soon)\n")
         self.assertEqual((found.videos, found.notes), ({}, []))
+
+
+class NewestProjectTests(unittest.TestCase):
+    def test_newer_wins_and_repository_wins_ties(self):
+        by_id = {"repo": {"updated": "2026-12-02T10:00:00-08:00"},
+                 "zip-a": {"updated": "2026-12-08T10:00:00-08:00"},
+                 "old-zip": {"updated": "2026-12-01T10:00:00-08:00"},
+                 "none": {"updated": None}}
+        self.assertEqual(manifest.newest(by_id, ["repo", "zip-a"]), "zip-a")
+        self.assertEqual(manifest.newest(by_id, ["repo", "old-zip"]), "repo")
+        self.assertEqual(manifest.newest(by_id, ["none", "old-zip"]), "old-zip")
+        self.assertEqual(manifest.newest(by_id, ["none"]), "none")
+        self.assertIsNone(manifest.newest(by_id, []))
 
 
 class ProgressTests(unittest.TestCase):

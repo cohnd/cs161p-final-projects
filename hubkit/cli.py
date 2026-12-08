@@ -159,7 +159,7 @@ def cmd_import_zip(args) -> int:
     if not result.py_files:
         print("! No Python files in the zip; the student may have zipped the wrong folder.")
     if student.repo and os.path.isdir(os.path.join(paths.PROJECTS_DIR, student.repo.folder_name)):
-        print("! %s also has a cloned repository; the board shows that instead of the zip." % student.name)
+        print("! %s also has a cloned repository; the board shows whichever is newer, so the zip wins until the repository gets newer commits." % student.name)
 
     print_summary(write_manifest())
     print("\nTo publish it:")

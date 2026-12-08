@@ -91,9 +91,10 @@ and `.git`, are removed. These folders are committed with the hub (cloned
 repositories aren't, since the Pages workflow clones them fresh). The board
 shows a **Zip** badge in place of the repository link. Importing again
 replaces the earlier upload. Use `--title` to name the project and `--add` for
-a student who isn't in `students.csv` yet. If the student later gets a
-repository working, add its URL to `students.csv`; the cloned repository then
-takes precedence, and `projects/zip-<student-name>/` can be deleted.
+a student who isn't in `students.csv` yet. If the student also has a
+repository in `students.csv`, the board shows whichever is newer: the zip stays
+until the repository gets commits after the import date. Once the repository is
+the one you want, `projects/zip-<student-name>/` can be deleted.
 
 ## Running a project
 

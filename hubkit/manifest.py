@@ -70,7 +70,7 @@ def describe_project(folder: str, settings: dict) -> dict:
         "upload": {"zipFile": upload.get("zipFile"), "imported": upload.get("imported")} if upload else None,
         "repoUrl": repo_url,
         "owner": ref.owner if ref else None,
-        "updated": last_commit_date(pdir),
+        "updated": (upload.get("imported") if upload else None) or last_commit_date(pdir),
         "entry": entry,
         "entryDetected": info["entry"],
         "entries": info["entries"],
@@ -112,6 +112,30 @@ def student_videos(student, readme: str) -> tuple[dict, dict, list]:
     return links, sources, found.notes
 
 
+def student_project_ids(student, by_repo: dict, project_ids: set) -> list[str]:
+    """Folders that hold this student's work: their cloned repository, and/or a zip they handed in."""
+    found = []
+    ref = student.repo
+    if ref:
+        folder = by_repo.get(ref.key) or (ref.folder_name if ref.folder_name in project_ids else None)
+        if folder:
+            found.append(folder)               # a clone (with or without git metadata)
+    zip_folder = uploads.folder_for(student.name)
+    if zip_folder in project_ids:
+        found.append(zip_folder)               # handed in as a zip
+    return found
+
+
+def newest(by_id: dict, ids: list[str]) -> str | None:
+    """The most recently updated of these projects (a repository only replaces a zip once it has newer commits)."""
+    def when(project_id):
+        try:
+            return _dt.datetime.fromisoformat(by_id[project_id]["updated"]).timestamp()
+        except (TypeError, ValueError):
+            return 0.0
+    return max(ids, key=when, default=None)    # ties keep the first, the repository
+
+
 def build_manifest() -> dict:
     settings = load_project_settings()
     projects = []
@@ -134,13 +158,7 @@ def build_manifest() -> dict:
     students = []
     for s in load_roster():
         ref = s.repo
-        project_id = None
-        if ref:
-            project_id = by_repo.get(ref.key)
-            if project_id is None and ref.folder_name in project_ids:
-                project_id = ref.folder_name          # cloned without git metadata
-        if project_id is None and uploads.folder_for(s.name) in project_ids:
-            project_id = uploads.folder_for(s.name)   # handed in as a zip
+        project_id = newest(by_id, student_project_ids(s, by_repo, project_ids))
         project = by_id.get(project_id)
         if project and s.title:
             project["title"] = s.title                # students.csv overrides the default title
