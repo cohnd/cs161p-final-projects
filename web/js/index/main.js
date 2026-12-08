@@ -42,7 +42,7 @@ function row({ student, project }) {
     <td class="student" data-label="Student">${name}</td>
     <td data-label="Project">${projectCell(project, student)}</td>
     <td class="col-status" data-label="Status">${statusBadge(student?.status)}</td>
-    <td class="col-link" data-label="Repo">${project?.source === 'zip' ? zipBadge(project, student) : linkPill(links.repoUrl)}</td>
+    <td class="col-link" data-label="Repo">${project?.source === 'zip' ? zipBadge(project) : linkPill(links.repoUrl)}</td>
     <td class="col-run" data-label="Run">${runCell(project)}</td>
     <td class="col-link" data-label="Demo">${linkPill(links.demoVideo)}</td>
     <td class="col-link" data-label="Walkthrough">${linkPill(links.walkthroughVideo)}</td>

@@ -1,7 +1,7 @@
 // Links shown for a student/project: repository, demo video, walkthrough video.
 // Both pages render them through here so they look and behave the same.
 // Links always open in a new tab: the board is often embedded in an iframe.
-import { esc, projectFileUrl } from './dom.js';
+import { esc } from './dom.js';
 
 const svg = (body, filled = false) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
@@ -38,23 +38,22 @@ export function linkPill(link) {
 }
 
 /**
- * Pill shown in place of the repository link for a project handed in as a zip. It opens the README:
- * the student's repository page if they have one (GitHub renders it), else the README in the zip.
+ * Pill shown in place of the repository link for a project handed in as a zip.
+ * It opens the README stored with the zip, rendered as a page (readme.html).
  */
-export function zipBadge(project, student) {
+export function zipBadge(project) {
   const when = project.upload?.imported
     ? ` on ${new Date(project.upload.imported).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}` : '';
-  const href = student?.repoUrl || (project.readme ? projectFileUrl(project.id, project.readme) : null);
-  const title = `Handed in as ${project.upload?.zipFile || 'a zip file'}${when}${href ? '. Click to read the README.' : ''}`;
+  const title = `Handed in as ${project.upload?.zipFile || 'a zip file'}${when}${project.readme ? '. Click to read the README.' : ''}`;
   const inner = `${ICONS.zip}Zip`;
-  return href
-    ? `<a class="link-pill zip" href="${esc(href)}" target="_blank" rel="noopener" title="${esc(title)}">${inner}</a>`
+  return project.readme
+    ? `<a class="link-pill zip" href="${esc(`readme.html?p=${encodeURIComponent(project.id)}`)}" target="_blank" rel="noopener" title="${esc(title)}">${inner}</a>`
     : `<span class="link-pill zip" title="${esc(title)}">${inner}</span>`;
 }
 
 /** All available links as pills (missing ones are left out). */
 export function linkPills(student, project) {
   const pills = collectLinks(student, project).filter((l) => l.url).map(linkPill);
-  if (project?.source === 'zip') pills.unshift(zipBadge(project, student));
+  if (project?.source === 'zip') pills.unshift(zipBadge(project));
   return pills.join('');
 }
