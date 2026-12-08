@@ -23,7 +23,7 @@ On Windows you can double-click `start-hub.bat` instead of the second command.
 | --- | --- |
 | Add a student | Add a row to `students.csv`, then run `python hub.py sync` |
 | Add one from the command line | `python hub.py add https://github.com/OWNER/REPO --name "Student Name"` |
-| Add video links | Usually nothing: YouTube links in a student's README are picked up on every refresh (see below). To set or correct one, fill in `demo_video` / `walkthrough_video` in `students.csv`, which always wins |
+| Add video links | Usually nothing: YouTube links in a student's README are picked up on every refresh (see below). To set or correct one, fill in `demo_video` / `walkthrough_video` in `students.csv`, which always wins. For one video that is both, put `same` in `walkthrough_video`: the demo counts as the walkthrough until the README has a walkthrough link of its own |
 | Get students' latest commits | `python hub.py sync --update` |
 | Add a project handed in as a .zip | `python hub.py import-zip path/to/project.zip --name "Student Name"`, then commit and push (see below) |
 | Fix which file runs, or add packages | Edit `project-settings.json` (see below) |

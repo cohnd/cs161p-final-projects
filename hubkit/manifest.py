@@ -8,7 +8,7 @@ Shape (bump MANIFEST_VERSION when it changes incompatibly):
       "generated": "2026-12-04T20:15:00-08:00",
       "students": [                      # from students.csv, in roster order
         {"name", "repoUrl", "demoVideo", "walkthroughVideo",
-         "videoSources",                 # {"demoVideo": "roster" | "readme", ...} for links present
+         "videoSources",                 # {"demoVideo": "roster" | "readme" | "demo", ...} for links present
          "videoNotes",                   # README video problems worth a look (see videos.py)
          "status",                       # {"state", "source"} or null; see progress.py
          "projectId"}                    # folder in projects/: their cloned repository,
@@ -100,15 +100,27 @@ def readme_text(project: dict | None) -> str:
         return ""
 
 
+SAME_VIDEO = "same"      # walkthrough_video value: "my demo video is also my walkthrough"
+
+
 def student_videos(student, readme: str) -> tuple[dict, dict, list]:
-    """Demo/walkthrough links: students.csv first, then the project's README."""
-    links = {"demoVideo": student.demo_video or None, "walkthroughVideo": student.walkthrough_video or None}
+    """Demo/walkthrough links: students.csv first, then the project's README.
+
+    A walkthrough_video of "same" counts the demo as the walkthrough until the README
+    has a walkthrough link of its own, which then takes over.
+    """
+    shared = student.walkthrough_video.strip().lower() == SAME_VIDEO
+    links = {"demoVideo": student.demo_video or None,
+             "walkthroughVideo": None if shared else (student.walkthrough_video or None)}
     sources = {k: "roster" for k, v in links.items() if v}
     found = videos.find_videos(readme)
     for kind, url in found.videos.items():
         if not links[kind]:
             links[kind] = url
             sources[kind] = "readme"
+    if shared and not links["walkthroughVideo"] and links["demoVideo"]:
+        links["walkthroughVideo"] = links["demoVideo"]
+        sources["walkthroughVideo"] = "demo"
     return links, sources, found.notes
 
 

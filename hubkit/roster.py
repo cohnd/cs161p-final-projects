@@ -7,7 +7,8 @@ Columns (header row required):
                        this file and the board are published
     github_url         their project repository
     demo_video         YouTube link: short demo of the running program
-    walkthrough_video  YouTube link: code walkthrough
+    walkthrough_video  YouTube link: code walkthrough, or "same" when the demo video is also the
+                       walkthrough (a walkthrough link in their README replaces it)
     status             optional override of the board's Status badge:
                        "ready", "in progress" or "just started" (see progress.py)
     title              optional project name shown on the board (default: the

@@ -212,6 +212,25 @@ class VideoTests(unittest.TestCase):
         self.assertEqual((found.videos, found.notes), ({}, []))
 
 
+class SharedVideoTests(unittest.TestCase):
+    def student(self, demo="", walkthrough="same"):
+        return roster.Student(name="Ada L.", github_url="", demo_video=demo, walkthrough_video=walkthrough)
+
+    def test_demo_counts_as_walkthrough_until_readme_has_one(self):
+        demo = "https://youtu.be/AAAAAAAAAAA"
+        links, sources, _ = manifest.student_videos(self.student(), "Code Demo: %s\n" % demo)
+        self.assertEqual(links["walkthroughVideo"], links["demoVideo"])
+        self.assertEqual(sources["walkthroughVideo"], "demo")
+        both = "Code Demo: %s\nCode Walkthrough: https://youtu.be/BBBBBBBBBBB\n" % demo
+        links, sources, _ = manifest.student_videos(self.student(), both)
+        self.assertIn("BBBBBBBBBBB", links["walkthroughVideo"])
+        self.assertEqual(sources["walkthroughVideo"], "readme")
+
+    def test_no_demo_means_no_walkthrough(self):
+        links, _, _ = manifest.student_videos(self.student(), "")
+        self.assertIsNone(links["walkthroughVideo"])
+
+
 class FindReadmeTests(unittest.TestCase):
     def test_other_markdown_files_count(self):
         files = lambda *names: [(n, 1) for n in names]
